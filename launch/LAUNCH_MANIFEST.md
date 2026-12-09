@@ -14,7 +14,8 @@ Verify every prerequisite before pulling the safety pin:
 - [x] **Local End-to-End Integration Suite**: PASS (`6/6` checks) — `validate-cartridge` (`45/45` morphs, `45/45` SHA-256, `150/150` Lean decls, `0` `sorryAx`), `interpolate` (`long_context_egress_deadlock`, failing probe -> `M*` -> real `430,403`-token payload into `3` lossless chunks max `177,844` -> healed Lean cert `38/38` decls `0` `sorryAx`, `-88.01%`), `uvx` zero-gate execution (`--help` & `validate-cartridge`), **19/19** `pytest`, and `gateway` `pnpm typecheck` (`0` errors) + **7/7** Vitest. Receipt: [`launch/e2e_verification_receipt.json`](e2e_verification_receipt.json).
 - [x] **Glue Line-Cap Audit**: `glue/context_cliff_prefix_proxy.py` (`90` lines) & `glue/zero_egress_cache_bridge.py` (`87` lines) — both strictly `<95` lines, stdlib-only.
 - [x] **Secret & Hygiene Gate**: Zero hardcoded API keys, zero tracked `.env`/`.db`/`.sqlite`/`.key` files.
-- [ ] **Merge Final Swarm Branches onto `main`**: Confirm both `swarm/oss-auditor` (`benchmarks/oss-audits/REPORT.md` + `summary.json`) and `swarm/verifier-packager` (`README.md`, `scripts/verify_daytona.py`, `launch/`) are merged cleanly into `main`.
+- [x] **5 Real High-Star OSS AI Repo Audits**: PASS (`5/5` repos, `606,396` combined live stars — `langgenius/dify`, `open-webui/open-webui`, `BerriAI/litellm`, `infiniflow/ragflow`, `browser-use/browser-use`; `1,728` raw `file:line` findings; `5/5` independent Lean 4 certificates `40/40` decls, `0` `sorryAx`). Report: [`benchmarks/oss-audits/REPORT.md`](../benchmarks/oss-audits/REPORT.md).
+- [x] **Merge Final Swarm Branches onto `main`**: All 6 Swarm worker branches (`lean-kernel`, `cartridge-smith`, `compiler-cli`, `gateway-smith`, `oss-auditor`, `verifier-packager`) merged cleanly into `main`, worktrees removed, and all 6 Swarm workers killed.
 
 ---
 
