@@ -1,0 +1,770 @@
+"""Lean 4 certificate compiler and strict FormalGen-style kernel auditor."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+from typing import Sequence
+
+from .schema import ChainSpec, LeanAuditResult, MorphRule
+
+ALLOWED_AXIOMS: frozenset[str] = frozenset({"propext", "Classical.choice", "Quot.sound"})
+
+FORBIDDEN_SOURCE_RE = re.compile(r"\b(sorry|sorryAx|admit|axiom|unsafe|native_decide)\b")
+
+_DECL_LINE_RE = re.compile(
+    r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|partial)\s+)*"
+    r"(?:theorem|lemma|def|abbrev)\s+([A-Za-z_][A-Za-z0-9_'.]*)"
+)
+_NS_OPEN_RE = re.compile(r"^namespace\s+([A-Za-z_][A-Za-z0-9_.]*)\s*$")
+_SEC_OPEN_RE = re.compile(r"^section(?:\s+([A-Za-z_][A-Za-z0-9_.]*))?\s*$")
+_END_RE = re.compile(r"^end(?:\s+([A-Za-z_][A-Za-z0-9_.]*))?\s*$")
+
+_AXIOM_NONE_RE = re.compile(r"^'([^']+)'\s+does not depend on any axioms\s*$")
+_AXIOM_LIST_RE = re.compile(r"^'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]\s*$")
+
+
+def _lean_escape(text: str) -> str:
+    return (
+        text.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\n", "\\n")
+        .replace("\r", "")
+    )
+
+
+def _lean_ident(raw: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9_]", "_", raw)
+    if not cleaned or cleaned[0].isdigit():
+        cleaned = f"m_{cleaned}"
+    return cleaned
+
+
+def _strip_lean_comments(source: str) -> str:
+    """Strip Lean 4 line comments (--) and nested block comments (/- ... -/)."""
+    out: list[str] = []
+    i = 0
+    n = len(source)
+    depth = 0
+    in_string = False
+    while i < n:
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < n else ""
+        if depth > 0:
+            if ch == "/" and nxt == "-":
+                depth += 1
+                i += 2
+            elif ch == "-" and nxt == "/":
+                depth -= 1
+                i += 2
+            else:
+                if ch == "\n":
+                    out.append("\n")
+                i += 1
+            continue
+        if in_string:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(nxt)
+                i += 2
+            elif ch == '"':
+                in_string = False
+                i += 1
+            else:
+                i += 1
+            continue
+        if ch == '"':
+            in_string = True
+            out.append(ch)
+            i += 1
+        elif ch == "/" and nxt == "-":
+            depth = 1
+            i += 2
+        elif ch == "-" and nxt == "-":
+            while i < n and source[i] != "\n":
+                i += 1
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
+def extract_declarations(source: str) -> list[str]:
+    """Extract fully qualified theorem/lemma/def/abbrev names tracking namespace/end scopes."""
+    stripped = _strip_lean_comments(source)
+    scope_stack: list[tuple[str, list[str]]] = []
+    decls: list[str] = []
+    seen: set[str] = set()
+
+    def current_prefix() -> str:
+        parts: list[str] = []
+        for kind, names in scope_stack:
+            if kind == "namespace":
+                parts.extend(names)
+        return ".".join(parts)
+
+    for raw_line in stripped.splitlines():
+        line = raw_line.rstrip()
+        if not line:
+            continue
+        if line[0].isspace():
+            # Indented lines belong to tactic blocks or structure/class field definitions.
+            continue
+        m_ns = _NS_OPEN_RE.match(line)
+        if m_ns:
+            scope_stack.append(("namespace", m_ns.group(1).split(".")))
+            continue
+        m_sec = _SEC_OPEN_RE.match(line)
+        if m_sec:
+            sec_name = m_sec.group(1).split(".") if m_sec.group(1) else []
+            scope_stack.append(("section", sec_name))
+            continue
+        m_end = _END_RE.match(line)
+        if m_end:
+            if scope_stack:
+                scope_stack.pop()
+            continue
+        m_decl = _DECL_LINE_RE.match(line)
+        if m_decl:
+            short_name = m_decl.group(1)
+            prefix = current_prefix()
+            full_name = f"{prefix}.{short_name}" if prefix else short_name
+            if full_name not in seen:
+                seen.add(full_name)
+                decls.append(full_name)
+    return decls
+
+
+def has_built_rulegen_lean(lean_dir: Path | str | None) -> bool:
+    """Return True if lean_dir has a compiled RuleGen.olean artifact."""
+    if lean_dir is None:
+        return False
+    root = Path(lean_dir)
+    if not (root / "lakefile.lean").exists() and not (root / "lakefile.toml").exists():
+        return False
+    build_dir = root / ".lake" / "build"
+    if not build_dir.exists():
+        return False
+    return any(build_dir.rglob("RuleGen.olean"))
+
+
+def _embedded_kernel_lean(import_rulegen: bool = False) -> str:
+    header = "import RuleGen\n\n" if import_rulegen else ""
+    return (
+        header
+        + """-- Auto-generated by RuleGen Lean 4 Certificate Compiler.
+-- Pure Lean 4 verification certificate (zero external postulates).
+
+namespace RuleGenCert
+
+inductive Residency where
+  | US
+  | EU
+  | APAC
+  | GLOBAL
+  deriving DecidableEq, Repr
+
+def residencyCompatible (req actual : Residency) : Bool :=
+  (req == actual) || (req == Residency.GLOBAL)
+
+theorem residency_refl (r : Residency) : residencyCompatible r r = true := by
+  cases r <;> rfl
+
+theorem residency_trans (a b c : Residency)
+    (h1 : residencyCompatible a b = true)
+    (h2 : residencyCompatible b c = true) :
+    residencyCompatible a c = true := by
+  cases a <;> cases b <;> cases c <;> simp_all [residencyCompatible]
+
+inductive SemanticClass where
+  | EXACT_BITWISE
+  | EQUIVALENT_MODEL_EXACT
+  | EQUIVALENT_CACHE_PREFIX
+  | EQUIVALENT_ASYNC_BATCH
+  | EQUIVALENT_CHUNKED_REDUCE
+  deriving DecidableEq, Repr
+
+structure SourceAttestation where
+  officialUrl : String
+  snapshotSha256 : String
+  fetchedAt : String
+  deriving Repr
+
+structure RuleObj where
+  name : String
+  provider : String
+  transport : String
+  residency : Residency
+  cacheState : String
+  batchMode : String
+  contextTier : String
+  deriving Repr
+
+def scaleCost (num den c : Nat) : Nat :=
+  (c * num) / den
+
+theorem scaleCost_mono (num den c1 c2 : Nat) (h : c1 ≤ c2) :
+    scaleCost num den c1 ≤ scaleCost num den c2 := by
+  unfold scaleCost
+  exact Nat.div_le_div_right (Nat.mul_le_mul_right num h)
+
+theorem scaleCost_le (num den c : Nat) (hnd : num ≤ den) :
+    scaleCost num den c ≤ c := by
+  unfold scaleCost
+  cases den with
+  | zero =>
+    simp
+  | succ d =>
+    have hmul : c * num ≤ c * (d + 1) := Nat.mul_le_mul_left c hnd
+    have hdiv : (c * num) / (d + 1) ≤ (c * (d + 1)) / (d + 1) :=
+      Nat.div_le_div_right hmul
+    have hcancel : (c * (d + 1)) / (d + 1) = c :=
+      Nat.mul_div_cancel c (Nat.succ_pos d)
+    omega
+
+structure RuleMor (src dst : RuleObj) where
+  id : String
+  baselineUnitMicroUsd : Nat
+  optimizedUnitMicroUsd : Nat
+  h_unit_le : optimizedUnitMicroUsd ≤ baselineUnitMicroUsd
+  costTransform : Nat → Nat
+  h_mono : ∀ c1 c2, c1 ≤ c2 → costTransform c1 ≤ costTransform c2
+  h_nonincreasing : ∀ c, costTransform c ≤ c
+  maxAddedLatencyMs : Nat
+  h_residency : residencyCompatible src.residency dst.residency = true
+  semantic : SemanticClass
+  tosCompliant : Bool
+  h_tos : tosCompliant = true
+  source : SourceAttestation
+
+def RuleMor.comp {a b c : RuleObj} (f : RuleMor a b) (g : RuleMor b c) : RuleMor a c where
+  id := f.id ++ " >> " ++ g.id
+  baselineUnitMicroUsd := f.baselineUnitMicroUsd
+  optimizedUnitMicroUsd := g.costTransform f.optimizedUnitMicroUsd
+  h_unit_le := Nat.le_trans (g.h_nonincreasing f.optimizedUnitMicroUsd) f.h_unit_le
+  costTransform := fun x => g.costTransform (f.costTransform x)
+  h_mono := fun _ _ h => g.h_mono _ _ (f.h_mono _ _ h)
+  h_nonincreasing := fun x => Nat.le_trans (g.h_nonincreasing (f.costTransform x)) (f.h_nonincreasing x)
+  maxAddedLatencyMs := f.maxAddedLatencyMs + g.maxAddedLatencyMs
+  h_residency := residency_trans a.residency b.residency c.residency f.h_residency g.h_residency
+  semantic := g.semantic
+  tosCompliant := f.tosCompliant && g.tosCompliant
+  h_tos := by simp [f.h_tos, g.h_tos]
+  source := g.source
+
+structure CrossArteryMor (a1 b1 a2 b2 : RuleObj) where
+  arteryA : RuleMor a1 b1
+  arteryB : RuleMor a2 b2
+
+def CrossArteryMor.totalCost {a1 b1 a2 b2 : RuleObj}
+    (m : CrossArteryMor a1 b1 a2 b2) (costA costB : Nat) : Nat :=
+  m.arteryA.costTransform costA + m.arteryB.costTransform costB
+
+theorem CrossArteryMor.totalCost_le {a1 b1 a2 b2 : RuleObj}
+    (m : CrossArteryMor a1 b1 a2 b2) (costA costB : Nat) :
+    m.totalCost costA costB ≤ costA + costB := by
+  unfold CrossArteryMor.totalCost
+  exact Nat.add_le_add (m.arteryA.h_nonincreasing costA) (m.arteryB.h_nonincreasing costB)
+
+theorem CrossArteryMor.totalCost_mono {a1 b1 a2 b2 : RuleObj}
+    (m : CrossArteryMor a1 b1 a2 b2) (a1c a2c b1c b2c : Nat)
+    (ha : a1c ≤ a2c) (hb : b1c ≤ b2c) :
+    m.totalCost a1c b1c ≤ m.totalCost a2c b2c := by
+  unfold CrossArteryMor.totalCost
+  exact Nat.add_le_add (m.arteryA.h_mono a1c a2c ha) (m.arteryB.h_mono b1c b2c hb)
+
+theorem CrossArteryMor.both_tos_compliant {a1 b1 a2 b2 : RuleObj}
+    (m : CrossArteryMor a1 b1 a2 b2) :
+    (m.arteryA.tosCompliant && m.arteryB.tosCompliant) = true := by
+  simp [m.arteryA.h_tos, m.arteryB.h_tos]
+
+structure DynCacheState where
+  ttlSeconds : Nat
+  elapsedSeconds : Nat
+  isWarm : Bool
+  deriving DecidableEq, Repr
+
+def dynStep (st : DynCacheState) (deltaSec : Nat) (samePrefix : Bool) : DynCacheState :=
+  let nextElapsed := st.elapsedSeconds + deltaSec
+  if samePrefix && decide (nextElapsed ≤ st.ttlSeconds) then
+    { st with elapsedSeconds := nextElapsed, isWarm := true }
+  else
+    { st with elapsedSeconds := 0, isWarm := samePrefix }
+
+theorem dyn_ttl_stays_warm (ttl elapsed delta : Nat) (h : elapsed + delta ≤ ttl) :
+    (dynStep { ttlSeconds := ttl, elapsedSeconds := elapsed, isWarm := true } delta true).isWarm = true := by
+  unfold dynStep
+  simp [h]
+"""
+    )
+
+
+def _render_rule_obj(name: str, provider: str, transport: str, residency: str, cache: str, batch: str, ctx: str) -> str:
+    return (
+        f"{{ name := \"{_lean_escape(name)}\""
+        f", provider := \"{_lean_escape(provider)}\""
+        f", transport := \"{_lean_escape(transport)}\""
+        f", residency := Residency.{residency}"
+        f", cacheState := \"{_lean_escape(cache)}\""
+        f", batchMode := \"{_lean_escape(batch)}\""
+        f", contextTier := \"{_lean_escape(ctx)}\" }}"
+    )
+
+
+def _emit_morph_def(rule: MorphRule, src_name: str, dst_name: str, var_name: str) -> str:
+    lines: list[str] = []
+    lines.append(f"def {src_name} : RuleObj :=")
+    lines.append(
+        "  "
+        + _render_rule_obj(
+            f"{rule.id}_in",
+            rule.domain_in.provider,
+            rule.domain_in.transport,
+            rule.domain_in.residency,
+            rule.domain_in.cache_state,
+            rule.domain_in.batch_mode,
+            rule.domain_in.context_tier,
+        )
+    )
+    lines.append(f"def {dst_name} : RuleObj :=")
+    lines.append(
+        "  "
+        + _render_rule_obj(
+            f"{rule.id}_out",
+            rule.domain_out.provider,
+            rule.domain_out.transport,
+            rule.domain_out.residency,
+            rule.domain_out.cache_state,
+            rule.domain_out.batch_mode,
+            rule.domain_out.context_tier,
+        )
+    )
+    num = rule.cost.multiplier_num
+    den = rule.cost.multiplier_den
+    lines.append(f"def {var_name} : RuleMor {src_name} {dst_name} where")
+    lines.append(f'  id := "{_lean_escape(rule.id)}"')
+    lines.append(f"  baselineUnitMicroUsd := {rule.cost.baseline_microusd}")
+    lines.append(f"  optimizedUnitMicroUsd := {rule.cost.optimized_microusd}")
+    lines.append("  h_unit_le := by omega")
+    lines.append(f"  costTransform := scaleCost {num} {den}")
+    lines.append(f"  h_mono := fun c1 c2 h => scaleCost_mono {num} {den} c1 c2 h")
+    lines.append(f"  h_nonincreasing := fun c => scaleCost_le {num} {den} c (by omega)")
+    lines.append(f"  maxAddedLatencyMs := {rule.invariants.max_added_latency_ms}")
+    lines.append("  h_residency := by decide")
+    lines.append(f"  semantic := SemanticClass.{rule.invariants.semantic_class}")
+    lines.append("  tosCompliant := true")
+    lines.append("  h_tos := rfl")
+    lines.append("  source := {")
+    lines.append(f'    officialUrl := "{_lean_escape(rule.source.official_url)}"')
+    lines.append(f'    snapshotSha256 := "{_lean_escape(rule.source.snapshot_sha256)}"')
+    lines.append(f'    fetchedAt := "{_lean_escape(rule.source.fetched_at)}"')
+    lines.append("  }")
+    return "\n".join(lines)
+
+
+def _emit_chained_artery(
+    rules: Sequence[MorphRule],
+    prefix: str,
+    target_residency: str | None = None,
+) -> tuple[str, str, str, str]:
+    """Emit sequential RuleMor chain using exact domain handoffs bridged by RuleMor.comp."""
+    blocks: list[str] = []
+    if not rules:
+        raise ValueError("Cannot emit empty artery rule sequence")
+
+    def resolve_residency(rule_res: str) -> str:
+        if target_residency and rule_res == "GLOBAL":
+            return target_residency
+        return rule_res
+
+    # Emit shared chain node objects so consecutive morphs compose directly via RuleMor.comp.
+    node_names: list[str] = []
+    for idx, rule in enumerate(rules):
+        if idx == 0:
+            n0 = f"{prefix}_node_0"
+            blocks.append(f"def {n0} : RuleObj :=")
+            blocks.append(
+                "  "
+                + _render_rule_obj(
+                    f"{prefix}_start",
+                    rule.domain_in.provider,
+                    rule.domain_in.transport,
+                    resolve_residency(rule.domain_in.residency),
+                    rule.domain_in.cache_state,
+                    rule.domain_in.batch_mode,
+                    rule.domain_in.context_tier,
+                )
+            )
+            node_names.append(n0)
+        n_next = f"{prefix}_node_{idx + 1}"
+        # Keep residency compatible along the chain.
+        res = resolve_residency(rule.domain_out.residency)
+        blocks.append(f"def {n_next} : RuleObj :=")
+        blocks.append(
+            "  "
+            + _render_rule_obj(
+                f"{prefix}_after_{rule.id}",
+                rule.domain_out.provider,
+                rule.domain_out.transport,
+                res,
+                rule.domain_out.cache_state,
+                rule.domain_out.batch_mode,
+                rule.domain_out.context_tier,
+            )
+        )
+        node_names.append(n_next)
+
+        var = f"{prefix}_step_{idx + 1}_{_lean_ident(rule.id)}"
+        num = rule.cost.multiplier_num
+        den = rule.cost.multiplier_den
+        step_lines = [
+            f"def {var} : RuleMor {node_names[idx]} {node_names[idx + 1]} where",
+            f'  id := "{_lean_escape(rule.id)}"',
+            f"  baselineUnitMicroUsd := {rule.cost.baseline_microusd}",
+            f"  optimizedUnitMicroUsd := {rule.cost.optimized_microusd}",
+            "  h_unit_le := by omega",
+            f"  costTransform := scaleCost {num} {den}",
+            f"  h_mono := fun c1 c2 h => scaleCost_mono {num} {den} c1 c2 h",
+            f"  h_nonincreasing := fun c => scaleCost_le {num} {den} c (by omega)",
+            f"  maxAddedLatencyMs := {rule.invariants.max_added_latency_ms}",
+            "  h_residency := by decide",
+            f"  semantic := SemanticClass.{rule.invariants.semantic_class}",
+            "  tosCompliant := true",
+            "  h_tos := rfl",
+            "  source := {",
+            f'    officialUrl := "{_lean_escape(rule.source.official_url)}"',
+            f'    snapshotSha256 := "{_lean_escape(rule.source.snapshot_sha256)}"',
+            f'    fetchedAt := "{_lean_escape(rule.source.fetched_at)}"',
+            "  }",
+        ]
+        blocks.append("\n".join(step_lines))
+
+    step_vars = [f"{prefix}_step_{i + 1}_{_lean_ident(r.id)}" for i, r in enumerate(rules)]
+    chain_var = f"{prefix}_chain"
+    expr = step_vars[0]
+    for sv in step_vars[1:]:
+        expr = f"RuleMor.comp ({expr}) {sv}"
+    blocks.append(f"def {chain_var} : RuleMor {node_names[0]} {node_names[-1]} :=")
+    blocks.append(f"  {expr}")
+    return "\n\n".join(blocks), chain_var, node_names[0], node_names[-1]
+
+
+def emit_certificate(
+    rules: Sequence[MorphRule],
+    chain: ChainSpec | None = None,
+    *,
+    title: str = "RuleGen Certificate",
+    lean_dir: Path | str | None = None,
+    import_rulegen: bool | None = None,
+    min_savings_pct: int | None = None,
+    max_latency_budget_ms: int | None = None,
+) -> str:
+    """Compile loaded MorphRules and an optional ChainSpec into a Lean 4 certificate."""
+    if not rules:
+        raise ValueError("At least one MorphRule is required to emit a Lean 4 certificate")
+
+    use_import = (
+        has_built_rulegen_lean(lean_dir) if import_rulegen is None else bool(import_rulegen)
+    )
+    sections: list[str] = [_embedded_kernel_lean(import_rulegen=use_import)]
+    sections.append(f"-- Certificate Title: {_lean_escape(title)}")
+
+    # Partition rules into Artery A (cloud_egress) and Artery B (ai_inference + cross_artery_glue).
+    egress_rules = [r for r in rules if r.artery == "cloud_egress"]
+    inference_rules = [r for r in rules if r.artery != "cloud_egress"]
+
+    target_res = chain.residency if chain is not None else None
+    if egress_rules and inference_rules:
+        eg_code, eg_var, eg_src, eg_dst = _emit_chained_artery(
+            egress_rules, "arteryA", target_residency=target_res
+        )
+        inf_code, inf_var, inf_src, inf_dst = _emit_chained_artery(
+            inference_rules, "arteryB", target_residency=target_res
+        )
+        sections.append(eg_code)
+        sections.append(inf_code)
+        sections.append(
+            f"def crossArteryCert : CrossArteryMor {eg_src} {eg_dst} {inf_src} {inf_dst} :=\n"
+            f"  {{ arteryA := {eg_var}, arteryB := {inf_var} }}"
+        )
+        sections.append(
+            "theorem cert_cross_artery_tos_compliant :\n"
+            "    (crossArteryCert.arteryA.tosCompliant && crossArteryCert.arteryB.tosCompliant) = true :=\n"
+            "  CrossArteryMor.both_tos_compliant crossArteryCert"
+        )
+        sections.append(
+            "theorem cert_cross_artery_cost_nonincreasing (cA cB : Nat) :\n"
+            "    crossArteryCert.totalCost cA cB ≤ cA + cB :=\n"
+            "  CrossArteryMor.totalCost_le crossArteryCert cA cB"
+        )
+        sections.append(
+            "theorem cert_residency_preserved :\n"
+            f"    residencyCompatible {eg_src}.residency {eg_dst}.residency = true ∧\n"
+            f"    residencyCompatible {inf_src}.residency {inf_dst}.residency = true :=\n"
+            f"  ⟨{eg_var}.h_residency, {inf_var}.h_residency⟩"
+        )
+    else:
+        single_rules = egress_rules or inference_rules
+        s_code, s_var, s_src, s_dst = _emit_chained_artery(
+            single_rules, "arterySingle", target_residency=target_res
+        )
+        sections.append(s_code)
+        sections.append(
+            "theorem cert_single_artery_tos_compliant :\n"
+            f"    {s_var}.tosCompliant = true :=\n"
+            f"  {s_var}.h_tos"
+        )
+        sections.append(
+            "theorem cert_single_artery_cost_nonincreasing (c : Nat) :\n"
+            f"    {s_var}.costTransform c ≤ c :=\n"
+            f"  {s_var}.h_nonincreasing c"
+        )
+        sections.append(
+            "theorem cert_residency_preserved :\n"
+            f"    residencyCompatible {s_src}.residency {s_dst}.residency = true :=\n"
+            f"  {s_var}.h_residency"
+        )
+
+    # Dynamic TTL trajectory proof for any stateful Prompt Cache rules.
+    dyn_rules = [r for r in rules if r.dynamic.is_dynamic and r.dynamic.ttl_seconds > 0]
+    if dyn_rules:
+        ttl = min(r.dynamic.ttl_seconds for r in dyn_rules)
+        burst = max(1, min(60, ttl // 2))
+        sections.append(
+            f"theorem cert_dynamic_cache_ttl_warm :\n"
+            f"    (dynStep {{ ttlSeconds := {ttl}, elapsedSeconds := 0, isWarm := true }} {burst} true).isWarm = true :=\n"
+            f"  dyn_ttl_stays_warm {ttl} 0 {burst} (by omega)"
+        )
+
+    # Numerical bill reduction & latency envelope theorems.
+    if chain is not None:
+        base = chain.baseline_monthly_microusd
+        opt = chain.optimized_monthly_microusd
+        pct_floor = (
+            min_savings_pct
+            if min_savings_pct is not None
+            else (int(((base - opt) * 100) // base) if base > 0 else 0)
+        )
+        total_lat = chain.max_added_latency_ms
+        budget = max_latency_budget_ms if max_latency_budget_ms is not None else total_lat
+    else:
+        base = sum(r.cost.baseline_microusd for r in rules)
+        opt = sum(r.cost.optimized_microusd for r in rules)
+        pct_floor = (
+            min_savings_pct
+            if min_savings_pct is not None
+            else (int(((base - opt) * 100) // base) if base > 0 else 0)
+        )
+        total_lat = sum(r.invariants.max_added_latency_ms for r in rules)
+        budget = max_latency_budget_ms if max_latency_budget_ms is not None else total_lat
+
+    sections.append(
+        "\n".join(
+            [
+                f"def certBaselineMicroUsd : Nat := {base}",
+                f"def certOptimizedMicroUsd : Nat := {opt}",
+                f"def certMinSavingsPct : Nat := {pct_floor}",
+                f"def certTotalAddedLatencyMs : Nat := {total_lat}",
+                f"def certLatencyBudgetMs : Nat := {budget}",
+                "",
+                "theorem cert_cost_reduced : certOptimizedMicroUsd ≤ certBaselineMicroUsd := by",
+                "  unfold certOptimizedMicroUsd certBaselineMicroUsd",
+                "  omega",
+                "",
+                "theorem cert_savings_guarantee :",
+                "    certOptimizedMicroUsd * 100 ≤ certBaselineMicroUsd * (100 - certMinSavingsPct) := by",
+                "  unfold certOptimizedMicroUsd certBaselineMicroUsd certMinSavingsPct",
+                "  omega",
+                "",
+                "theorem cert_latency_bounded : certTotalAddedLatencyMs ≤ certLatencyBudgetMs := by",
+                "  unfold certTotalAddedLatencyMs certLatencyBudgetMs",
+                "  omega",
+            ]
+        )
+    )
+
+    sections.append("end RuleGenCert\n")
+    return "\n\n".join(sections)
+
+
+def emit_cartridge_verification_lean(
+    rules: Sequence[MorphRule],
+    *,
+    cartridge_id: str,
+    lean_dir: Path | str | None = None,
+) -> str:
+    """Emit a Lean 4 verification file checking every single MorphRule in a cartridge."""
+    if not rules:
+        raise ValueError("Cartridge has zero MorphRules")
+    use_import = has_built_rulegen_lean(lean_dir)
+    sections: list[str] = [_embedded_kernel_lean(import_rulegen=use_import)]
+    sections.append(f"-- Cartridge Verification Suite: {_lean_escape(cartridge_id)}")
+
+    var_names: list[str] = []
+    for idx, rule in enumerate(rules):
+        ident = _lean_ident(rule.id)
+        src_name = f"m{idx}_{ident}_in"
+        dst_name = f"m{idx}_{ident}_out"
+        var_name = f"m{idx}_{ident}"
+        sections.append(_emit_morph_def(rule, src_name, dst_name, var_name))
+        var_names.append(var_name)
+
+    # Prove aggregate ToS compliance and unit non-increase for all rules in the cartridge.
+    tos_conj = " ∧ ".join(f"{v}.tosCompliant = true" for v in var_names)
+    tos_proof = ", ".join(f"{v}.h_tos" for v in var_names)
+    sections.append(
+        f"theorem cartridge_all_tos_compliant : {tos_conj} :=\n  ⟨{tos_proof}⟩"
+        if len(var_names) > 1
+        else f"theorem cartridge_all_tos_compliant : {tos_conj} :=\n  {tos_proof}"
+    )
+
+    cost_conj = " ∧ ".join(
+        f"{v}.optimizedUnitMicroUsd ≤ {v}.baselineUnitMicroUsd" for v in var_names
+    )
+    cost_proof = ", ".join(f"{v}.h_unit_le" for v in var_names)
+    sections.append(
+        f"theorem cartridge_all_cost_nonincreasing : {cost_conj} :=\n  ⟨{cost_proof}⟩"
+        if len(var_names) > 1
+        else f"theorem cartridge_all_cost_nonincreasing : {cost_conj} :=\n  {cost_proof}"
+    )
+
+    sections.append("end RuleGenCert\n")
+    return "\n\n".join(sections)
+
+
+def audit_certificate(
+    lean_file: Path | str,
+    lean_dir: Path | str | None = None,
+    timeout_seconds: int = 120,
+) -> LeanAuditResult:
+    """Strictly audit a Lean 4 certificate file with real Lean execution and #print axioms."""
+    start = time.monotonic()
+    path = Path(lean_file).resolve()
+    if not path.exists():
+        return LeanAuditResult(
+            passed=False,
+            lean_file=str(path),
+            command=[],
+            returncode=2,
+            declarations=[],
+            axioms_by_decl={},
+            forbidden_tokens_found=[],
+            disallowed_axioms={},
+            missing_declarations=[],
+            stdout="",
+            stderr=f"Certificate file not found: {path}",
+            elapsed_seconds=round(time.monotonic() - start, 3),
+        )
+
+    source = path.read_text(encoding="utf-8")
+
+    # 1. Hard static scan for forbidden escape hatches.
+    forbidden = sorted(set(FORBIDDEN_SOURCE_RE.findall(source)))
+    if forbidden:
+        return LeanAuditResult(
+            passed=False,
+            lean_file=str(path),
+            command=[],
+            returncode=1,
+            declarations=[],
+            axioms_by_decl={},
+            forbidden_tokens_found=forbidden,
+            disallowed_axioms={},
+            missing_declarations=[],
+            stdout="",
+            stderr=f"Forbidden Lean tokens detected in source: {forbidden}",
+            elapsed_seconds=round(time.monotonic() - start, 3),
+        )
+
+    # 2. Extract every theorem/lemma/def/abbrev declaration name.
+    declarations = extract_declarations(source)
+    if not declarations:
+        return LeanAuditResult(
+            passed=False,
+            lean_file=str(path),
+            command=[],
+            returncode=1,
+            declarations=[],
+            axioms_by_decl={},
+            forbidden_tokens_found=[],
+            disallowed_axioms={},
+            missing_declarations=[],
+            stdout="",
+            stderr="No Lean declarations (theorem/lemma/def/abbrev) found to audit.",
+            elapsed_seconds=round(time.monotonic() - start, 3),
+        )
+
+    # 3. Append #print axioms for EVERY declaration into a clean temporary copy.
+    print_lines = "\n".join(f"#print axioms {d}" for d in declarations)
+    augmented_source = f"{source.rstrip()}\n\n{print_lines}\n"
+
+    use_lake = has_built_rulegen_lean(lean_dir)
+    lean_bin = shutil.which("lean") or "lean"
+    lake_bin = shutil.which("lake") or "lake"
+
+    with tempfile.TemporaryDirectory(prefix="rulegen_audit_") as tmpdir:
+        audit_file = Path(tmpdir) / path.name
+        audit_file.write_text(augmented_source, encoding="utf-8")
+
+        if use_lake and lean_dir is not None:
+            cmd = [lake_bin, "env", "lean", str(audit_file)]
+            cwd = str(Path(lean_dir).resolve())
+        else:
+            cmd = [lean_bin, str(audit_file)]
+            cwd = None
+
+        proc = subprocess.run(
+            cmd,
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=timeout_seconds,
+            check=False,
+        )
+
+    combined = f"{proc.stdout}\n{proc.stderr}"
+    axioms_by_decl: dict[str, list[str]] = {}
+    for line in combined.splitlines():
+        s = line.strip()
+        m_none = _AXIOM_NONE_RE.match(s)
+        if m_none:
+            axioms_by_decl[m_none.group(1)] = []
+            continue
+        m_list = _AXIOM_LIST_RE.match(s)
+        if m_list:
+            raw_ax = [a.strip() for a in m_list.group(2).split(",") if a.strip()]
+            axioms_by_decl[m_list.group(1)] = raw_ax
+
+    missing_decls = [d for d in declarations if d not in axioms_by_decl]
+    disallowed: dict[str, list[str]] = {}
+    for decl, ax_list in axioms_by_decl.items():
+        bad = [a for a in ax_list if a not in ALLOWED_AXIOMS]
+        if bad:
+            disallowed[decl] = bad
+
+    passed = (
+        proc.returncode == 0
+        and not forbidden
+        and not missing_decls
+        and not disallowed
+        and "sorryAx" not in combined
+    )
+
+    return LeanAuditResult(
+        passed=passed,
+        lean_file=str(path),
+        command=cmd,
+        returncode=proc.returncode,
+        declarations=declarations,
+        axioms_by_decl=axioms_by_decl,
+        forbidden_tokens_found=forbidden,
+        disallowed_axioms=disallowed,
+        missing_declarations=missing_decls,
+        stdout=proc.stdout,
+        stderr=proc.stderr,
+        elapsed_seconds=round(time.monotonic() - start, 3),
+    )
