@@ -1,0 +1,116 @@
+{
+  "ok": true,
+  "verified_at_utc": "2026-12-09T00:55:00Z",
+  "host_platform": "Darwin arm64",
+  "local_lean_version": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "glue_module_line_counts": {
+    "context_cliff_prefix_proxy.py": 90,
+    "zero_egress_cache_bridge.py": 87
+  },
+  "all_glue_under_95_lines": true,
+  "checks_passed": 6,
+  "checks_total": 6,
+  "checks": [
+    {
+      "name": "validate_cartridge",
+      "command": "uv run rulegen validate-cartridge cartridges/ai-cloud-arteries --lean-dir /Users/a1-6/Documents/rulegen/lean",
+      "exit_code": 0,
+      "passed": true,
+      "elapsed_seconds": 12.052,
+      "summary": {
+        "cartridge_id": "ai-cloud-arteries",
+        "version": "1.0.0",
+        "morph_count": 45,
+        "sha256_verified_count": 45,
+        "tos_verified_count": 45,
+        "sample_chain_count": 3,
+        "lean_audit_passed": true,
+        "lean_declarations": 150,
+        "lean_sorry_ax": false,
+        "axioms_union": [
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "name": "interpolate_alper",
+      "command": "uv run rulegen interpolate --scenario long_context_egress_deadlock --out-dir /tmp/rg_e2e_interp --lean-dir /Users/a1-6/Documents/rulegen/lean",
+      "exit_code": 0,
+      "passed": true,
+      "elapsed_seconds": 2.98,
+      "temp_dir_cleaned": true,
+      "summary": {
+        "scenario": "long_context_egress_deadlock",
+        "failed_probe_rejected": true,
+        "missing_morphism_signature": "M* : RuleMor (State(provider=anthropic, residency=US, context_tier=gt_200k, cache_state=cold)) (State(provider=anthropic, residency=US, context_tier=le_200k, cache_state=cold[prefix_aligned])) [cost: 6000000 -> 3000000 microUSD/1M, semantic=EQUIVALENT_CHUNKED_REDUCE, tos_compliant=true]",
+        "glue_files": [
+          "glue/context_cliff_prefix_proxy.py",
+          "glue/zero_egress_cache_bridge.py"
+        ],
+        "original_tokens": 430403,
+        "chunk_count": 3,
+        "max_chunk_tokens": 177844,
+        "prefix_identical_across_chunks": true,
+        "zero_bytes_dropped": true,
+        "baseline_monthly_usd": 6900.0,
+        "optimized_monthly_usd": 827.4,
+        "savings_pct": 88.01,
+        "healed_lean_passed": true,
+        "healed_lean_declarations": 38,
+        "healed_axioms_union": [
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    {
+      "name": "uvx_help",
+      "command": "uvx --from /Users/a1-6/Documents/rulegen rulegen --help",
+      "exit_code": 0,
+      "passed": true,
+      "elapsed_seconds": 4.959,
+      "summary": {
+        "subcommands_present": true
+      }
+    },
+    {
+      "name": "uvx_validate_cartridge",
+      "command": "uvx --from /Users/a1-6/Documents/rulegen rulegen validate-cartridge /Users/a1-6/Documents/rulegen/cartridges/ai-cloud-arteries --lean-dir /Users/a1-6/Documents/rulegen/lean",
+      "exit_code": 0,
+      "passed": true,
+      "elapsed_seconds": 21.791,
+      "summary": {
+        "valid": true,
+        "morph_count": 45,
+        "sha256_verified_count": 45,
+        "lean_audit_passed": true,
+        "lean_declarations": 150
+      }
+    },
+    {
+      "name": "pytest_suite",
+      "command": "uv run pytest -v",
+      "exit_code": 0,
+      "passed": true,
+      "elapsed_seconds": 68.162,
+      "summary": {
+        "tests_passed": 19,
+        "summary_line": "============================= 19 passed in 51.90s =============================="
+      }
+    },
+    {
+      "name": "gateway_pnpm_suite",
+      "command": "cd gateway && pnpm install --frozen-lockfile && pnpm run typecheck && pnpm test",
+      "exit_code": 0,
+      "passed": true,
+      "elapsed_seconds": 55.201,
+      "summary": {
+        "install_exit_code": 0,
+        "typecheck_exit_code": 0,
+        "test_exit_code": 0,
+        "vitest_tests_passed": 7
+      }
+    }
+  ]
+}
