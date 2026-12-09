@@ -2,7 +2,7 @@
 
 [![Verify .morph Cartridges & Lean 4 Kernel](https://github.com/pjrpjr/rulegen/actions/workflows/verify-cartridge.yml/badge.svg)](https://github.com/pjrpjr/rulegen/actions/workflows/verify-cartridge.yml) [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Pure Lean 4 formal compiler, Alper missing-morphism interpolator, and bilateral `.morph` cartridge protocol for legal AI & cloud cost optimization.**
+**Pure Lean 4 FinOps compiler, missing-morphism glue synthesizer, and bilateral `.morph` cartridge protocol for ToS-compliant cloud egress & LLM cost optimization.**
 
 - **Live Edge Portal & Bilateral Issuance Gateway (Cloudflare Workers + D1)**: [`https://rulegen.fastmesh.dev`](https://rulegen.fastmesh.dev) · [`/v1/cartridges`](https://rulegen.fastmesh.dev/v1/cartridges) · [`/v1/ledger/splits`](https://rulegen.fastmesh.dev/v1/ledger/splits)
 - **Self-Serve Pro Audit Certificate & Glue Bundle (`$29` one-time, zero human loop)**: [`https://www.creem.io/product/prod_5R4OWZMZg3fD4bsy7A7hBW`](https://www.creem.io/product/prod_5R4OWZMZg3fD4bsy7A7hBW)

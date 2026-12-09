@@ -1071,7 +1071,7 @@ function renderLandingHtml(
 
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RuleGen — Pure Lean 4 Formal Compiler for Legal AI & Cloud Cost Morphisms</title>
+<title>RuleGen — Pure Lean 4 FinOps Verifier for Cloud Egress & LLM Cost Optimization</title>
 <style>
 :root{color-scheme:dark;--bg:#0b0f17;--card:#121826;--fg:#e5e7eb;--muted:#9ca3af;--accent:#34d399;--border:#1f2937;--code:#0f172a}
 *{box-sizing:border-box}body{margin:0;font:15px/1.6 ui-sans-serif,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg)}
@@ -1092,7 +1092,7 @@ code{font:12.5px ui-monospace,monospace;background:var(--code);padding:2px 5px;b
 footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}
 </style></head><body><div class="wrap">
 <h1>RuleGen <span style="color:var(--accent);font-size:1rem;font-weight:600">v0.1.0</span></h1>
-<p>Pure Lean 4 formal compiler, Alper missing-morphism interpolator, and bilateral <code>.morph</code> cartridge protocol for legal AI &amp; cloud cost optimization (Apache 2.0, derived from MIT <code>lamm-mit/FormalGen</code>).</p>
+<p>Pure Lean 4 FinOps compiler, missing-morphism glue synthesizer, and bilateral <code>.morph</code> cartridge protocol for ToS-compliant cloud egress &amp; LLM cost optimization (Apache 2.0, derived from MIT <code>lamm-mit/FormalGen</code>).</p>
 <div class="badges">
 <span class="badge">74 Lean 4 Theorems · 0 sorryAx · 0 Mathlib</span>
 <span class="badge">45 Official-Doc Morphs · 45/45 SHA-256</span>
