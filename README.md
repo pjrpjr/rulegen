@@ -1,6 +1,10 @@
 # RuleGen
 
+[![Verify .morph Cartridges & Lean 4 Kernel](https://github.com/pjrpjr/rulegen/actions/workflows/verify-cartridge.yml/badge.svg)](https://github.com/pjrpjr/rulegen/actions/workflows/verify-cartridge.yml) [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 **Pure Lean 4 formal compiler, Alper missing-morphism interpolator, and bilateral `.morph` cartridge protocol for legal AI & cloud cost optimization.**
+
+- **Live Bilateral Issuance & Split Gateway (Cloudflare Workers + D1)**: [`https://rulegen.fastmesh.dev/health`](https://rulegen.fastmesh.dev/health) · [`/v1/ledger/splits`](https://rulegen.fastmesh.dev/v1/ledger/splits)
 
 RuleGen extracts the categorical proof-reuse core of Apache 2.0 [`lamm-mit/FormalGen`](https://github.com/lamm-mit/FormalGen) (Marom & Buehler, 2026, `arXiv:2611.41809`) out of wet-lab materials science and compiles official vendor pricing/routing documentation into machine-checked Lean 4 certificates (`certificate.lean`, **zero `sorryAx`**, **zero Mathlib**) plus `<95`-line stdlib glue code when vendor switches alone deadlock.
 
@@ -8,13 +12,13 @@ Every rule in RuleGen is **100% vendor-documented and ToS-compliant** (VPC Gatew
 
 ---
 
-## Quickstart (1 Command)
+## Quickstart (1 Command, Zero Install)
 
 ```bash
-uvx rulegen scan .
+uvx --from git+https://github.com/pjrpjr/rulegen rulegen scan .
 ```
 
-Running from a local checkout before PyPI release:
+Running from a local checkout:
 
 ```bash
 uvx --from . rulegen scan .

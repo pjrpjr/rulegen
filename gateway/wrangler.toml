@@ -18,12 +18,12 @@ head_sampling_rate = 1
 [[d1_databases]]
 binding = "DB"
 database_name = "rulegen-ledger"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "c976b59c-f65e-4b41-9d77-53f4b805c0ff"
 
 [vars]
 PROTOCOL_FEE_BPS = "3000"
 CREEM_API_BASE = "https://api.creem.io/v1"
-PUBLIC_BASE_URL = "https://api.rulegen.dev"
+PUBLIC_BASE_URL = "https://rulegen.fastmesh.dev"
 
 # Secrets MUST be configured via `wrangler secret put` and NEVER hardcoded:
 # - CREEM_API_KEY
