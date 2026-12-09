@@ -1,0 +1,90 @@
+name: Verify .morph Cartridges & Lean 4 Certificates
+
+on:
+  pull_request:
+    paths:
+      - "cartridges/**"
+      - "lean/**"
+      - "src/**"
+      - "glue/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - ".github/workflows/verify-cartridge.yml"
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-cartridges-and-compiler:
+    name: Zero-Gate Lean 4 Cartridge & Compiler Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install Lean 4 (elan)
+        shell: bash
+        run: |
+          TOOLCHAIN="leanprover/lean4:v4.36.0"
+          if [ -f lean/lean-toolchain ]; then
+            TOOLCHAIN="$(cat lean/lean-toolchain | tr -d '[:space:]')"
+          fi
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain "${TOOLCHAIN}"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+
+      - name: Build Lean 4 RuleGen kernel (if present)
+        shell: bash
+        run: |
+          if [ -f lean/lakefile.lean ] || [ -f lean/lakefile.toml ]; then
+            (cd lean && lake build)
+          fi
+
+      - name: Install Python dependencies via uv
+        run: uv sync --frozen || uv sync
+
+      - name: Validate every community .morph cartridge with real Lean 4
+        shell: bash
+        run: |
+          shopt -s nullglob
+          FOUND=0
+          for manifest in cartridges/*/manifest.yaml; do
+            CART_DIR="$(dirname "$manifest")"
+            echo "=== Validating cartridge: ${CART_DIR} ==="
+            LEAN_ARG=""
+            if [ -d lean/.lake/build ]; then
+              LEAN_ARG="--lean-dir lean"
+            fi
+            uv run rulegen validate-cartridge "${CART_DIR}" ${LEAN_ARG}
+            FOUND=1
+          done
+          if [ "${FOUND}" -eq 0 ]; then
+            echo "No cartridges/*/manifest.yaml found yet; skipping cartridge directory sweep."
+          fi
+
+      - name: Verify Alper glue modules are strictly < 95 lines
+        shell: bash
+        run: |
+          for f in glue/*.py; do
+            LINES=$(wc -l < "$f")
+            echo "$f: ${LINES} lines"
+            if [ "${LINES}" -ge 95 ]; then
+              echo "ERROR: $f has ${LINES} lines (must be strictly < 95)"
+              exit 1
+            fi
+          done
+
+      - name: Run full pytest suite (including real Lean 4 & >210K Alper tests)
+        run: uv run pytest -v
