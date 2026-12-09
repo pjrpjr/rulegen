@@ -1,0 +1,12 @@
+Vendor: Google Cloud Platform (GCP)
+Feature: VPC Inter-Zone VM-to-VM Data Transfer vs. Same-Zone Co-location
+Official URL: https://cloud.google.com/vpc/network-pricing
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- VM-to-VM data transfer between different zones in the same Google Cloud region: $0.01 per GiB ($10,000 microusd/GiB)
+- VM-to-VM data transfer within the same zone using internal IP addresses: $0.00 per GiB (Free)
+
+Verbatim Excerpt from https://cloud.google.com/vpc/network-pricing:
+"VM-to-VM data transfer when the source and destination VM are in different zones of the same Google Cloud region."
+"$0.01 / 1 gibibyte, per 1 month / account"

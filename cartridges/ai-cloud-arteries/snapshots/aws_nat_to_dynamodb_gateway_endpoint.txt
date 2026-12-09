@@ -1,0 +1,13 @@
+Vendor: Amazon Web Services (AWS)
+Feature: NAT Gateway Data Processing vs. DynamoDB Gateway VPC Endpoint
+Official URL: https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html
+Supplemental Official URL: https://aws.amazon.com/vpc/pricing/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (US East N. Virginia baseline):
+- NAT Gateway Data Processing Charge: $0.045 per GB ($45,000 microusd/GB)
+- Gateway VPC Endpoint (Amazon DynamoDB): $0.00 per hour, $0.00 per GB data processed
+
+Verbatim Excerpt from https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html:
+"Gateway VPC endpoints provide reliable connectivity to Amazon S3 and DynamoDB without requiring an internet gateway or a NAT device for your VPC."
+"There is no additional charge for using gateway endpoints."

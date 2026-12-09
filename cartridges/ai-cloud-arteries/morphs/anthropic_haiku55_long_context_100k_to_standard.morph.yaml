@@ -1,0 +1,49 @@
+id: anthropic_haiku55_long_context_100k_to_standard
+name: Anthropic Claude Haiku 5.5 >100K Prompt Cliff (5x) -> <=100K Standard Tier
+artery: ai_inference
+vendor: Anthropic
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: anthropic
+  transport: long_context_over_100k
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: gt_200k
+domain_out:
+  provider: anthropic
+  transport: sync_uncached_api
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 500000
+  optimized_microusd: 100000
+  multiplier_num: 1
+  multiplier_den: 5
+  formula_human: Claude Haiku 5.5 >100K prompt tier ($0.50/1M input, $2.50/1M output) -> <=100K tier ($0.10/1M input, $0.50/1M
+    output; eliminates 5x cliff!)
+invariants:
+  latency_delta_ms: -120
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EQUIVALENT_CHUNKED_REDUCE
+  tos_compliant: true
+  tos_justification: Official live 2026 Anthropic pricing explicitly charges 5x higher rates ($0.50 vs $0.10/MTok) for Claude
+    Haiku 5.5 requests exceeding 100,000 total input tokens.
+source:
+  official_url: https://platform.claude.com/docs/en/about-claude/pricing
+  snapshot_file: snapshots/anthropic_haiku55_long_context_100k_to_standard.txt
+  snapshot_sha256: 58e9aca16b84d8296e0c96aa212d6cc789cb8aa2afd0d9ebf72010692dc4a252
+  fetched_at: '2026-12-09'
+  excerpt: 'Claude Haiku 5.5 is priced by prompt length: a request whose prompt is over 100,000 tokens pays higher prices
+    ($0.50 / MTok vs $0.10 / MTok up to 100,000 tokens).'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

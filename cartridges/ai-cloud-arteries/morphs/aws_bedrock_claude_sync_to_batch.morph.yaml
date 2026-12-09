@@ -1,0 +1,49 @@
+id: aws_bedrock_claude_sync_to_batch
+name: AWS Bedrock Claude Sync On-Demand -> Bedrock Batch Inference (50% Off)
+artery: ai_inference
+vendor: AWS
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: aws
+  transport: bedrock_sync_uncached
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+domain_out:
+  provider: aws
+  transport: bedrock_batch_s3_async
+  residency: US
+  cache_state: cold
+  batch_mode: async_24h
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 3000000
+  optimized_microusd: 1500000
+  multiplier_num: 1
+  multiplier_den: 2
+  formula_human: AWS Bedrock Claude Sonnet 4.6/4.5 On-Demand ($3.00/1M input, $15.00/1M output) -> Bedrock Batch Inference
+    ($1.50/1M input, $7.50/1M output; 50% off)
+invariants:
+  latency_delta_ms: 1800000
+  max_added_latency_ms: 86400000
+  residency_preserved: true
+  semantic_class: EQUIVALENT_ASYNC_BATCH
+  tos_compliant: true
+  tos_justification: Official Amazon Bedrock Batch Inference provides a 50% discount on both input and output tokens reading
+    directly from a same-region Amazon S3 bucket.
+source:
+  official_url: https://aws.amazon.com/bedrock/pricing/
+  snapshot_file: snapshots/aws_bedrock_claude_sync_to_batch.txt
+  snapshot_sha256: 3a62f7ad302514d7b4eea25a6fd043e7b338d19984593360154714ce6bb1dfb2
+  fetched_at: '2026-12-09'
+  excerpt: Amazon Bedrock offers select foundation models (FMs) from leading AI providers like Anthropic, Meta, Mistral AI,
+    and Amazon for batch inference at a 50% lower price compared to On-Demand inference.
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

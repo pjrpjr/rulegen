@@ -1,0 +1,49 @@
+id: aws_cross_az_to_same_az
+name: AWS Cross-AZ Data Transfer -> Same-AZ Compute Co-location
+artery: cloud_egress
+vendor: AWS
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: aws
+  transport: ec2_cross_az_transfer
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: aws
+  transport: ec2_same_az_private_ip
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 20000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: AWS Cross-AZ regional data transfer ($0.01/GB out + $0.01/GB in = $0.02/GB) -> Same-AZ private IP co-location
+    ($0.00/GB)
+invariants:
+  latency_delta_ms: -1
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official AWS EC2 Data Transfer pricing bills $0.01/GB in each direction across Availability Zones and
+    $0.00/GB for private IP traffic within the same Availability Zone.
+source:
+  official_url: https://aws.amazon.com/ec2/pricing/on-demand/
+  snapshot_file: snapshots/aws_cross_az_to_same_az.txt
+  snapshot_sha256: cf2c52432116956da2276340edd178ad0db1445f8d5b1f9b755bad65d1eead7c
+  fetched_at: '2026-12-09'
+  excerpt: AWS regional inter-AZ data transfer is billed at $0.01/GB outbound and $0.01/GB inbound ($0.02/GB total per GB
+    transferred between Availability Zones), while same-AZ private IP traffic is $0.00/GB.
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

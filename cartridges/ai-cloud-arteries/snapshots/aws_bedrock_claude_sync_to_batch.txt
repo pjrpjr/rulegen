@@ -1,0 +1,12 @@
+Vendor: Amazon Web Services (Amazon Bedrock)
+Feature: Amazon Bedrock On-Demand vs. Batch Inference (50% Off via S3)
+Official URL: https://aws.amazon.com/bedrock/pricing/
+Supplemental Official URL: https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Amazon Bedrock Claude Sonnet 4.6 / 4.5, per 1M tokens):
+- On-Demand Inference: $3.00 / 1M input ($3,000,000 microusd) | $15.00 / 1M output
+- Batch Inference (50% off): $1.50 / 1M input ($1,500,000 microusd) | $7.50 / 1M output
+
+Verbatim Excerpt from https://aws.amazon.com/bedrock/pricing/:
+"Amazon Bedrock offers select foundation models (FMs) from leading AI providers like Anthropic, Meta, Mistral AI, and Amazon for batch inference at a 50% lower price compared to On-Demand inference."

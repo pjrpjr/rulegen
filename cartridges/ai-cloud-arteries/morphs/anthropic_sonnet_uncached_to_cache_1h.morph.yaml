@@ -1,0 +1,49 @@
+id: anthropic_sonnet_uncached_to_cache_1h
+name: Anthropic Claude Sonnet 4.6 Uncached -> Prompt Caching 1h Extended TTL (90% Off Read)
+artery: ai_inference
+vendor: Anthropic
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: anthropic
+  transport: sync_uncached_api
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+domain_out:
+  provider: anthropic
+  transport: sync_cached_api
+  residency: US
+  cache_state: warm_1h
+  batch_mode: sync
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 3000000
+  optimized_microusd: 300000
+  multiplier_num: 1
+  multiplier_den: 10
+  formula_human: Claude Sonnet 4.6 base input ($3.00/1M) -> 1h extended TTL cache read ($0.30/1M; 90% off read, 2x = $6.00/1M
+    write, breaks even after 2 reads)
+invariants:
+  latency_delta_ms: -300
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EQUIVALENT_CACHE_PREFIX
+  tos_compliant: true
+  tos_justification: Official Anthropic 1-hour extended TTL prompt caching charges 2x on initial write and 0.1x (90% discount)
+    on every hit over a 3600s rolling window.
+source:
+  official_url: https://platform.claude.com/docs/en/about-claude/pricing
+  snapshot_file: snapshots/anthropic_sonnet_uncached_to_cache_1h.txt
+  snapshot_sha256: f19b6215366b6108bfc06866e2e57f87f4b17e3320a2cb8498918bf80d915d79
+  fetched_at: '2026-12-09'
+  excerpt: '| 1-hour cache write | 2x base input price | Cache valid for 1 hour | ... 1-hour duration (2x write): after two
+    cache reads. Claude Sonnet 4.6: $6 / MTok write, $0.30 / MTok hit.'
+dynamic:
+  is_dynamic: true
+  ttl_seconds: 3600
+  cache_write_overhead_pct: 100
+  cache_read_discount_pct: 90
+  min_reuse_hits: 2

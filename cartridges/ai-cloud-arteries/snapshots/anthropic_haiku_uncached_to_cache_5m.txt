@@ -1,0 +1,15 @@
+Vendor: Anthropic
+Feature: Claude Haiku 4.5 Prompt Caching (5-Minute TTL)
+Official URL: https://platform.claude.com/docs/en/about-claude/pricing
+Live Markdown Source: https://platform.claude.com/docs/en/about-claude/pricing.md
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Claude Haiku 4.5, per 1M tokens):
+- Base input tokens: $1.00 / MTok ($1,000,000 microusd)
+- 5-minute cache write (1.25x): $1.25 / MTok
+- 1-hour cache write (2x): $2.00 / MTok
+- Cache hits and refreshes (0.1x): $0.10 / MTok ($100,000 microusd; 90% discount)
+- Output tokens: $5.00 / MTok
+
+Verbatim Table Row from https://platform.claude.com/docs/en/about-claude/pricing.md:
+| Claude Haiku 4.5 | $1 / MTok | $1.25 / MTok | $2 / MTok | $0.10 / MTok | $5 / MTok |

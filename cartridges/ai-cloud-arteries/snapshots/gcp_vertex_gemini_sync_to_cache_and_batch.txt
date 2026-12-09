@@ -1,0 +1,16 @@
+Vendor: Google Cloud Platform (Vertex AI)
+Feature: Vertex AI Gemini 2.5 Pro / Flash Standard vs. Flex/Batch Prediction (50% Off) + Context Caching (90% Off)
+Official URL: https://cloud.google.com/vertex-ai/generative-ai/pricing
+Live Resolved URL: https://cloud.google.com/model-garden/pricing
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Vertex AI, per 1M tokens):
+- Gemini 2.5 Pro Standard (<=200K): $1.25 input | $10.00 output | $0.125 cached input (90% off)
+- Gemini 2.5 Pro Flex/Batch (<=200K): $0.625 input ($625,000 microusd; 50% off) | $5.00 output (50% off)
+- Gemini 2.5 Flash Standard: $0.30 input | $2.50 output | $0.03 cached input (90% off)
+- Gemini 2.5 Flash Flex/Batch: $0.15 input (50% off) | $1.25 output (50% off)
+
+Verbatim Excerpt from https://cloud.google.com/model-garden/pricing:
+"Price (/1M tokens) <= 200K input tokens with Flex/Batch:
+Gemini 2.5 Pro: Input $0.625 (<=200K), $1.25 (>200K); Output $5.00 (<=200K), $7.50 (>200K)
+Gemini 2.5 Flash: Input $0.15; Output $1.25"

@@ -1,0 +1,48 @@
+id: gcp_vertex_gemini_uncached_to_context_cache
+name: GCP Vertex AI Gemini 2.5 Pro Uncached -> Vertex AI Implicit/Explicit Context Caching (90% Off)
+artery: ai_inference
+vendor: GCP
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: gcp
+  transport: vertex_sync_uncached
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+domain_out:
+  provider: gcp
+  transport: vertex_sync_cached
+  residency: US
+  cache_state: warm_1h
+  batch_mode: sync
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 1250000
+  optimized_microusd: 125000
+  multiplier_num: 1
+  multiplier_den: 10
+  formula_human: GCP Vertex AI Gemini 2.5 Pro uncached <=200K ($1.25/1M) -> Vertex AI Context Caching ($0.125/1M; 90% off,
+    implicit caching has $0 storage fee)
+invariants:
+  latency_delta_ms: -200
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EQUIVALENT_CACHE_PREFIX
+  tos_compliant: true
+  tos_justification: Official Google Cloud Vertex AI Context Caching offers a 90% discount on cached input tokens for Gemini
+    2.5 Pro ($1.25 -> $0.125/1M) within the same GCP region.
+source:
+  official_url: https://cloud.google.com/vertex-ai/generative-ai/pricing
+  snapshot_file: snapshots/gcp_vertex_gemini_uncached_to_context_cache.txt
+  snapshot_sha256: bbe00a0712f45d82c0be40b34e527304347fa4ad1c0ad94be4e06525fac4af4e
+  fetched_at: '2026-12-09'
+  excerpt: 'Gemini 2.5 Pro Input <= 200K tokens: $1.25 / 1M; Price <= 200K cached input tokens: $0.125 / 1M (90% discount).'
+dynamic:
+  is_dynamic: true
+  ttl_seconds: 3600
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 90
+  min_reuse_hits: 1

@@ -1,0 +1,49 @@
+id: aws_nat_to_s3_gateway_endpoint
+name: AWS NAT Gateway -> S3 VPC Gateway Endpoint
+artery: cloud_egress
+vendor: AWS
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: aws
+  transport: nat_gateway_public
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: aws
+  transport: s3_gateway_vpc_endpoint
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 45000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: AWS NAT Gateway data processing ($0.045/GB) -> S3 Gateway VPC Endpoint ($0.00/GB)
+invariants:
+  latency_delta_ms: -2
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official AWS Gateway VPC Endpoint for Amazon S3 explicitly recommended on AWS VPC Pricing page to eliminate
+    NAT Gateway data processing charges.
+source:
+  official_url: https://aws.amazon.com/vpc/pricing/
+  snapshot_file: snapshots/aws_nat_to_s3_gateway_endpoint.txt
+  snapshot_sha256: 3bd7cdbed3cb7f56d5ae52a6c26acc232924dc903087f56cb7164dea59b3eb1b
+  fetched_at: '2026-12-09'
+  excerpt: 'NAT Gateway Data Processing Charge: 1 GB data went through the NAT gateway. The Data Processing charge will result
+    in a charge of $0.045. Note: To avoid the NAT Gateway Data Processing charge in this example, you could set up a gateway
+    Type VPC endpoint and route the traffic to/from S3 through the gateway VPC endpoint instead of the NAT gateway.'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

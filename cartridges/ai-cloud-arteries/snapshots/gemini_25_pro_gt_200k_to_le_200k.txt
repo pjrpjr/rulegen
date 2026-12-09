@@ -1,0 +1,13 @@
+Vendor: Google (Vertex AI / Gemini API)
+Feature: Gemini 2.5 Pro >200K 2x Long-Context Pricing Cliff -> <=200K Standard Context Tier
+Official URL: https://cloud.google.com/vertex-ai/generative-ai/pricing
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Gemini 2.5 Pro, per 1M tokens):
+- Prompts > 200K tokens: $2.50 / 1M input ($2,500,000 microusd) | $15.00 / 1M output | $0.25 / 1M cached
+- Prompts <= 200K tokens: $1.25 / 1M input ($1,250,000 microusd) | $10.00 / 1M output | $0.125 / 1M cached
+- Exact 2x input cliff and 1.5x output cliff eliminated by keeping chunks strictly <=200K tokens!
+
+Verbatim Excerpt from https://cloud.google.com/model-garden/pricing:
+"* If a query input context is longer than 200K tokens, all tokens (input and output) are charged at long context rates."
+"Gemini 2.5 Pro | Input: <=200K $1.25, >200K $2.50 | Text output: <=200K $10.00, >200K $15.00"

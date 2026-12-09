@@ -1,0 +1,49 @@
+id: aws_bedrock_claude_uncached_to_prompt_cache
+name: AWS Bedrock Claude Sonnet 4.6/4.5 Uncached -> Bedrock Prompt Caching (90% Off Read)
+artery: ai_inference
+vendor: AWS
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: aws
+  transport: bedrock_sync_uncached
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+domain_out:
+  provider: aws
+  transport: bedrock_sync_cached
+  residency: US
+  cache_state: warm_5m
+  batch_mode: sync
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 3000000
+  optimized_microusd: 300000
+  multiplier_num: 1
+  multiplier_den: 10
+  formula_human: AWS Bedrock Claude Sonnet 4.6/4.5 On-Demand input ($3.00/1M) -> Bedrock Prompt Caching 5m TTL read ($0.30/1M;
+    90% off read, 1.25x write)
+invariants:
+  latency_delta_ms: -280
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EQUIVALENT_CACHE_PREFIX
+  tos_compliant: true
+  tos_justification: Official Amazon Bedrock Prompt Caching supports cache checkpoints on Anthropic Claude models with 5-minute/1-hour
+    TTL and 90% cache-read discount.
+source:
+  official_url: https://aws.amazon.com/bedrock/pricing/
+  snapshot_file: snapshots/aws_bedrock_claude_uncached_to_prompt_cache.txt
+  snapshot_sha256: 403d34dab1433cc8c99fa0f5e0060c96b78f00c04820691ccf0ba841f65ab08b
+  fetched_at: '2026-12-09'
+  excerpt: Amazon Bedrock Anthropic models pricing includes 5m cache write (1.25x), 1h cache write (2x), and cache read (0.1x
+    = 90% off on Claude Sonnet 4.6/4.5).
+dynamic:
+  is_dynamic: true
+  ttl_seconds: 300
+  cache_write_overhead_pct: 25
+  cache_read_discount_pct: 90
+  min_reuse_hits: 1

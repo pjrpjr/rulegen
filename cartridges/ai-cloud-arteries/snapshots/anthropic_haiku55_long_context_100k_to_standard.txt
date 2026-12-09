@@ -1,0 +1,15 @@
+Vendor: Anthropic
+Feature: Claude Haiku 5.5 >100,000-Token 5x Long-Context Pricing Cliff -> <=100,000-Token Standard Tier
+Official URL: https://platform.claude.com/docs/en/about-claude/pricing
+Live Markdown Source: https://platform.claude.com/docs/en/about-claude/pricing.md
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Claude Haiku 5.5, per 1M tokens):
+- Prompts > 100,000 tokens: $0.50 / MTok input ($500,000 microusd) | $2.50 / MTok output | $0.05 / MTok cache hit
+- Prompts <= 100,000 tokens: $0.10 / MTok input ($100,000 microusd) | $0.50 / MTok output | $0.01 / MTok cache hit
+- Exact 5x cliff (80% savings by staying <=100K tokens per request)!
+
+Verbatim Excerpt from https://platform.claude.com/docs/en/about-claude/pricing.md:
+"| Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.10 / MTok | $0.125 / MTok | $0.20 / MTok | $0.01 / MTok | $0.50 / MTok |"
+"| Claude Haiku 5.5 (for prompts over 100,000 tokens) | $0.50 / MTok | $0.625 / MTok | $1 / MTok | $0.05 / MTok | $2.50 / MTok |"
+"Claude Haiku 5.5 is priced by prompt length: a request whose prompt is over 100,000 tokens pays higher prices. A request's prompt length counts all of its input tokens, including cache reads and cache writes."

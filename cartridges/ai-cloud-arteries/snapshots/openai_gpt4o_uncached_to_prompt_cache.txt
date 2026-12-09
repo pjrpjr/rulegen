@@ -1,0 +1,14 @@
+Vendor: OpenAI
+Feature: GPT-4o Standard Input vs. Prompt Caching (Cached Input)
+Official URL: https://developers.openai.com/api/docs/pricing
+Live Markdown Source: https://developers.openai.com/api/docs/pricing.md
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (per 1M tokens, Standard tier):
+- gpt-4o Standard Input: $2.50 / 1M tokens ($2,500,000 microusd)
+- gpt-4o Cached Input: $1.25 / 1M tokens ($1,250,000 microusd, exact 50% discount)
+- gpt-4o Output: $10.00 / 1M tokens
+
+Verbatim Table Row from https://developers.openai.com/api/docs/pricing.md:
+| Model | Input | Output | Cached input |
+| gpt-4o | $2.50 | $10.00 | $1.25 |

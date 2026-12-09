@@ -1,0 +1,16 @@
+Vendor: OpenAI
+Feature: Standard Synchronous API vs. OpenAI Batch API (24h Async SLA)
+Official URL: https://developers.openai.com/api/docs/pricing
+Live Markdown Source: https://developers.openai.com/api/docs/pricing.md
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (per 1M tokens):
+- gpt-4.1 Standard: $2.00 input / $8.00 output -> Batch: $1.00 input / $4.00 output (50% off)
+- gpt-4o Standard: $2.50 input / $10.00 output -> Batch: $1.25 input / $5.00 output (50% off)
+- o3 Standard: $2.00 input / $8.00 output -> Batch: $1.00 input / $4.00 output (50% off)
+
+Verbatim Table Rows from https://developers.openai.com/api/docs/pricing.md (### Batch pricing data):
+| Model | Input | Output | Cached input |
+| gpt-4.1 | $1.00 | $4.00 | - |
+| gpt-4o | $1.25 | $5.00 | - |
+| o3 | $1.00 | $4.00 | - |

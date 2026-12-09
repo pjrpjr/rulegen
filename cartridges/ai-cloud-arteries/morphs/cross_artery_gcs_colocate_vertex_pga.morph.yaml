@@ -1,0 +1,49 @@
+id: cross_artery_gcs_colocate_vertex_pga
+name: 'Cross-Artery Glue: GCP Cloud Storage Internet Egress -> Same-Region Vertex AI Internal Pipeline'
+artery: cross_artery_glue
+vendor: GCP
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: gcp
+  transport: gcs_internet_egress
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+domain_out:
+  provider: gcp
+  transport: vertex_sync_uncached
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+cost:
+  unit: per_gb
+  baseline_microusd: 120000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: Couples Artery A (GCS same-region Private Google Access $0.12 -> $0.00/GiB) directly into Artery B (Vertex
+    AI Gemini Context Caching / Batch Prediction) with strict residency
+invariants:
+  latency_delta_ms: -18
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official Google Cloud Storage same-location free internal transfer directly feeds Vertex AI Gemini endpoints
+    and Batch Prediction jobs in the same GCP region.
+source:
+  official_url: https://cloud.google.com/storage/pricing
+  snapshot_file: snapshots/cross_artery_gcs_colocate_vertex_pga.txt
+  snapshot_sha256: 50938a45d337d24cff7e8f6e1f2c7df0d088a82f00c0d91e7277efa62049f0b2
+  fetched_at: '2026-12-09'
+  excerpt: The following cases of data transfer from a Cloud Storage bucket to within Google Cloud are free (same region/location)
+    vs $0.12/GiB general network internet egress.
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

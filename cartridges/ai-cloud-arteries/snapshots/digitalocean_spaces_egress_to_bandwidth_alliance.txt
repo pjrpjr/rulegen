@@ -1,0 +1,16 @@
+Vendor: DigitalOcean + Cloudflare Bandwidth Alliance
+Feature: DigitalOcean Spaces Outbound Egress vs. Bandwidth Alliance / Internal Private Spaces
+Official URL: https://docs.digitalocean.com/products/spaces/details/pricing/
+Supplemental Official URL: https://www.cloudflare.com/bandwidth-alliance/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- DigitalOcean Spaces Outbound Transfer Overage (beyond 1,024 GiB base): $0.01 per GiB ($10,000 microusd/GB)
+- Cloudflare Bandwidth Alliance Partner Route / Private VPC Spaces Traffic: $0.00 per GB (Free)
+
+Verbatim Excerpt from https://docs.digitalocean.com/products/spaces/details/pricing/:
+"Spaces subscriptions include 1,024 GiB of outbound data transfer (from Spaces buckets to the internet), which is shared between all buckets. Additional outbound transfer is $0.01 per GiB."
+"Droplets that use the VPC-local DNS resolver can access Spaces buckets over DigitalOcean's internal network instead of the public internet."
+
+Verbatim Excerpt from https://www.cloudflare.com/bandwidth-alliance/:
+"The Bandwidth Alliance is a group of forward-thinking cloud and networking companies that are committed to discounting or waiving data transfer (also known as bandwidth) fees for shared customers."

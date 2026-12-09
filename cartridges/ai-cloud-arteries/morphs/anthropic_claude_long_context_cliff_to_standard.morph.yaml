@@ -1,0 +1,49 @@
+id: anthropic_claude_long_context_cliff_to_standard
+name: Anthropic Claude Sonnet 4/4.5 >200K Long Context Cliff (2x) -> <=200K Standard Tier
+artery: ai_inference
+vendor: Anthropic
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: anthropic
+  transport: long_context_over_200k
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: gt_200k
+domain_out:
+  provider: anthropic
+  transport: sync_uncached_api
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 6000000
+  optimized_microusd: 3000000
+  multiplier_num: 1
+  multiplier_den: 2
+  formula_human: Claude Sonnet 4/4.5 >200K long-context tier ($6.00/1M input, $22.50/1M output) -> <=200K standard tier ($3.00/1M
+    input, $15.00/1M output; eliminates 2x input cliff)
+invariants:
+  latency_delta_ms: -400
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EQUIVALENT_CHUNKED_REDUCE
+  tos_compliant: true
+  tos_justification: Official Anthropic / Bedrock Claude Sonnet 4 & 4.5 long-context pricing bills >200K prompts at 2x input
+    ($6/MTok) vs <=200K standard ($3/MTok); chunked map-reduce stays strictly <=200K.
+source:
+  official_url: https://platform.claude.com/docs/en/about-claude/pricing
+  snapshot_file: snapshots/anthropic_claude_long_context_cliff_to_standard.txt
+  snapshot_sha256: 745cadd6b8c294d1777fb1a6838fda8efae02c7a199e4bb41073c59d5b08b025
+  fetched_at: '2026-12-09'
+  excerpt: Claude Sonnet 4 / 4.5 (still active on Amazon Bedrock and Vertex AI) bills prompts <=200K at $3/MTok input ($15/MTok
+    output) and >200K extended context at $6/MTok input ($22.50/MTok output, 2x cliff).
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

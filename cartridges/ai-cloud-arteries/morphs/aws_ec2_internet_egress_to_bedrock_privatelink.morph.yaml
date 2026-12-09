@@ -1,0 +1,49 @@
+id: aws_ec2_internet_egress_to_bedrock_privatelink
+name: AWS EC2 Internet Egress to External API -> AWS VPC Bedrock PrivateLink
+artery: cloud_egress
+vendor: AWS
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: aws
+  transport: ec2_internet_egress
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: aws
+  transport: bedrock_privatelink_endpoint
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 90000
+  optimized_microusd: 10000
+  multiplier_num: 1
+  multiplier_den: 9
+  formula_human: AWS EC2 Internet Egress to external LLM API ($0.09/GB) -> AWS PrivateLink Bedrock Interface Endpoint ($0.01/GB;
+    88.89% reduction)
+invariants:
+  latency_delta_ms: -10
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official AWS PrivateLink for Amazon Bedrock keeps prompt/document payloads on the private AWS backbone
+    at $0.01/GB versus $0.09/GB EC2 internet egress.
+source:
+  official_url: https://aws.amazon.com/privatelink/pricing/
+  snapshot_file: snapshots/aws_ec2_internet_egress_to_bedrock_privatelink.txt
+  snapshot_sha256: 5d4bbdde73bd5a5b88f714a3d77f5be785230d417ee3006096c9c6762447fde7
+  fetched_at: '2026-12-09'
+  excerpt: 'You can use interface endpoints to privately and securely access services like AWS services... First 1 PB: $0.01
+    per GB (vs. EC2 Data Transfer OUT to Internet $0.09/GB).'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

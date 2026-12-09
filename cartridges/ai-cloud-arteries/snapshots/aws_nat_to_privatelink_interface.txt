@@ -1,0 +1,18 @@
+Vendor: Amazon Web Services (AWS)
+Feature: NAT Gateway Data Processing vs. AWS PrivateLink Interface Endpoint
+Official URL: https://aws.amazon.com/privatelink/pricing/
+Supplemental Official URL: https://aws.amazon.com/vpc/pricing/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (US East N. Virginia baseline):
+- NAT Gateway Data Processing: $0.045 per GB ($45,000 microusd/GB)
+- AWS PrivateLink Interface Endpoint Data Processing (First 1 PB/mo): $0.01 per GB ($10,000 microusd/GB)
+- AWS PrivateLink Interface Endpoint Data Processing (Next 4 PB/mo): $0.006 per GB; Over 5 PB: $0.004 per GB
+
+Verbatim Excerpt from https://aws.amazon.com/privatelink/pricing/:
+"You can use interface endpoints to privately and securely access services like AWS services, internal application services or SaaS services that are running outside your VPC."
+"Below pricing tiers apply on the total data processed by all Interface Endpoints in an AWS Region:
+Data Processed per month in an AWS Region:
+First 1 PB: $0.01
+Next 4 PB: $0.006
+Over 5 PB: $0.004"

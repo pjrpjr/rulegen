@@ -1,0 +1,17 @@
+Vendor: Cloudflare + Microsoft Azure (comparison)
+Feature: Azure Blob Storage Zone 1 Internet Egress vs. Cloudflare R2 Zero-Egress
+Official URL: https://developers.cloudflare.com/r2/pricing/
+Baseline Comparison URL: https://azure.microsoft.com/en-us/pricing/details/bandwidth/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- Azure Bandwidth Standard Data Transfer Out (Zone 1, 100 GB - 10 TB/mo): $0.087 per GB ($87,000 microusd/GB)
+- Cloudflare R2 Egress (data transfer to Internet): $0.00 per GB (Free)
+- Note: Azure also documents free egress when migrating all data off Azure to another cloud provider.
+
+Verbatim Excerpt from https://azure.microsoft.com/en-us/pricing/details/bandwidth/:
+"Zone 1 ... $0.087 per GB"
+"Azure offers free egress for customers leaving Azure when taking their data out of the Azure infrastructure via the internet to switch to another cloud provider."
+
+Verbatim Excerpt from https://developers.cloudflare.com/r2/pricing/:
+"There are no charges for egress for any storage class. Egress (data transfer to Internet): Free"

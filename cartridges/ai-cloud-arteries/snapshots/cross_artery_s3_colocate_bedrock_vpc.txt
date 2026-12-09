@@ -1,0 +1,12 @@
+Vendor: Amazon Web Services (AWS Cross-Artery Coupling)
+Feature: Same-Region S3 -> Amazon Bedrock Zero-Egress Data Path
+Official URL: https://aws.amazon.com/s3/pricing/
+Supplemental Official URL: https://aws.amazon.com/bedrock/pricing/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Coupling Mechanism:
+- Baseline: Extracting S3 corpus over public internet to external LLM API incurs $0.09/GB ($90,000 microusd/GB) S3 internet egress.
+- Co-located AWS Same-Region Path: S3 bucket in the same region as Amazon Bedrock transfers data to Bedrock (and same-region EC2/Lambda via S3 Gateway Endpoint) at $0.00/GB, unlocking Bedrock Prompt Caching (90% off) and Bedrock Batch Inference (50% off) under strict regional data residency.
+
+Verbatim Excerpt from https://aws.amazon.com/s3/pricing/:
+"You pay for all bandwidth into and out of Amazon S3, except for the following: Data transferred from an Amazon S3 bucket to any AWS service(s) within the same AWS Region as the S3 bucket."

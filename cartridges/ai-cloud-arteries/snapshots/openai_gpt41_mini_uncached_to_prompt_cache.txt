@@ -1,0 +1,15 @@
+Vendor: OpenAI
+Feature: GPT-4.1-mini Standard Input vs. Prompt Caching (Cached Input)
+Official URL: https://developers.openai.com/api/docs/pricing
+Live Markdown Source: https://developers.openai.com/api/docs/pricing.md
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (gpt-4.1-mini, per 1M tokens):
+- Standard Input: $0.40 / 1M tokens ($400,000 microusd)
+- Cached Input: $0.10 / 1M tokens ($100,000 microusd; exact 75% discount)
+- Standard Output: $1.60 / 1M tokens
+- Batch Input: $0.20 / 1M | Batch Output: $0.80 / 1M
+
+Verbatim Table Row from https://developers.openai.com/api/docs/pricing.md:
+| Model | Input | Output | Cached input |
+| gpt-4.1-mini | $0.40 | $1.60 | $0.10 |

@@ -1,0 +1,13 @@
+Vendor: OpenAI
+Feature: o3 Standard Processing vs. OpenAI Flex Processing Tier (`service_tier: "flex"`)
+Official URL: https://developers.openai.com/api/docs/pricing
+Live Markdown Source: https://developers.openai.com/api/docs/pricing.md
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (o3 per 1M tokens):
+- Standard: $2.00 input | $0.50 cached input | $8.00 output
+- Flex Tier: $1.00 input | $0.25 cached input | $4.00 output (exact 50% discount across all token classes, stacking with Prompt Caching!)
+
+Verbatim Table Row from https://developers.openai.com/api/docs/pricing.md (### Flex pricing data):
+| Model | Input | Output | Cached input |
+| o3 | $1.00 | $4.00 | $0.25 |

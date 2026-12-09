@@ -1,0 +1,223 @@
+cartridge_id: ai-cloud-arteries
+version: 1.0.0
+fetched_at: '2026-12-09'
+currency: USD
+chains:
+- id: aws_bedrock_rag_enterprise_pipeline
+  name: AWS Interactive Enterprise RAG Pipeline (Zero Egress + Bedrock 5m Prompt Cache)
+  description: '4-step real-time interactive cross-artery composition on AWS preserving US residency and zero added latency:
+    eliminates NAT Gateway S3 fees, S3 cross-region fees, cross-AZ retrieval fees, and cuts Claude Sonnet 4.6 input costs
+    via 5m Prompt Caching (accounting for real 1.25x cache write overhead on 5% cold refreshes).'
+  residency: US
+  sla_mode: realtime_interactive
+  steps:
+  - aws_nat_to_s3_gateway_endpoint
+  - aws_s3_cross_region_to_same_region_bedrock
+  - aws_cross_az_to_same_az
+  - aws_bedrock_claude_uncached_to_prompt_cache
+  workload_monthly:
+    egress_nat_to_s3_gb: 50000
+    egress_cross_region_s3_gb: 30000
+    egress_cross_az_gb: 40000
+    egress_total_gb: 120000
+    input_tokens_millions: 3000
+    cached_prefix_fraction: 0.85
+    cache_write_fraction_of_cached: 0.05
+    output_tokens_millions: 150
+    model: anthropic.claude-sonnet-4-6-bedrock
+  cost_breakdown_usd:
+    baseline_egress_usd: 3650.0
+    baseline_input_tokens_usd: 9000.0
+    baseline_output_tokens_usd: 2250.0
+    baseline_total_usd: 14900.0
+    optimized_egress_usd: 0.0
+    optimized_input_tokens_usd: 2554.88
+    optimized_output_tokens_usd: 2250.0
+    optimized_total_usd: 4804.88
+    monthly_savings_usd: 10095.12
+    savings_pct: 67.75
+  invariants:
+    tos_compliant: true
+    residency_preserved: true
+    max_added_latency_ms: 0
+    semantic_class: EQUIVALENT_CACHE_PREFIX
+- id: aws_r2_anthropic_batch_cache_eval
+  name: AWS + Cloudflare R2 + Anthropic Stacked Prompt Cache x Message Batches Factory
+  description: '4-step asynchronous document-intelligence and LLM evaluation pipeline: eliminates AWS NAT Gateway fees, shifts
+    100 TB public artifact distribution to Cloudflare R2 ($0 egress), and applies Anthropic''s officially documented stacking
+    of Message Batches (50% off) + 1-hour Prompt Caching (90% off cache read -> $0.15/MTok = 95% off base input, including
+    real 2x batch-discounted cache write overhead on 1/30 cold writes).'
+  residency: US
+  sla_mode: async_24h_batch
+  steps:
+  - aws_nat_to_s3_gateway_endpoint
+  - aws_s3_egress_to_cloudflare_r2
+  - anthropic_sonnet_sync_to_batch_api
+  - anthropic_sonnet_cache_plus_batch_stacked
+  workload_monthly:
+    egress_s3_internet_gb: 100000
+    egress_nat_to_s3_gb: 40000
+    egress_total_gb: 140000
+    input_tokens_millions: 4000
+    cached_prefix_fraction: 0.9
+    cache_reuse_hits_per_write: 30
+    output_tokens_millions: 200
+    model: claude-sonnet-4-6
+  cost_breakdown_usd:
+    baseline_egress_usd: 10800.0
+    baseline_input_tokens_usd: 12000.0
+    baseline_output_tokens_usd: 3000.0
+    baseline_total_usd: 25800.0
+    optimized_egress_usd: 0.0
+    optimized_input_tokens_usd: 1482.0
+    optimized_output_tokens_usd: 1500.0
+    optimized_total_usd: 2982.0
+    monthly_savings_usd: 22818.0
+    savings_pct: 88.44
+  invariants:
+    tos_compliant: true
+    residency_preserved: true
+    max_added_latency_ms: 86400000
+    semantic_class: EQUIVALENT_ASYNC_BATCH
+- id: gcp_vertex_gemini_long_context_pipeline
+  name: GCP Sovereign Multimodal Analytics (Zero Egress + Sub-200K Cliff Elimination + Vertex Cache & Batch)
+  description: '5-step cross-artery GCP pipeline: eliminates $0.12/GiB Cloud Storage internet egress via Private Google Access,
+    eliminates $0.01/GiB inter-zone shuffle via same-zone co-location, couples GCS directly into same-region Vertex AI, eliminates
+    the Gemini 2.5 Pro >200K 2x input / 1.5x output cliff via lossless <=200K chunked map-reduce, and combines Vertex AI Context
+    Caching (90% off cached prefix) with Flex/Batch Prediction (50% off uncached + output).'
+  residency: US
+  sla_mode: async_24h_batch
+  steps:
+  - gcp_gcs_egress_to_private_google_access_vertex
+  - gcp_inter_zone_to_same_zone
+  - cross_artery_gcs_colocate_vertex_pga
+  - gemini_25_pro_gt_200k_to_le_200k
+  - gcp_vertex_gemini_uncached_to_context_cache
+  companion_batch_morph: gcp_vertex_gemini_sync_to_cache_and_batch
+  workload_monthly:
+    egress_gcs_internet_gb: 60000
+    egress_inter_zone_gb: 50000
+    egress_total_gb: 110000
+    input_tokens_millions: 5000
+    cached_prefix_fraction: 0.85
+    output_tokens_millions: 200
+    baseline_context_tier: gt_200k
+    optimized_context_tier: le_200k
+    model: gemini-2.5-pro-vertex
+  cost_breakdown_usd:
+    baseline_egress_usd: 7700.0
+    baseline_input_tokens_usd: 12500.0
+    baseline_output_tokens_usd: 3000.0
+    baseline_total_usd: 23200.0
+    optimized_egress_usd: 0.0
+    optimized_input_tokens_usd: 1000.0
+    optimized_output_tokens_usd: 1000.0
+    optimized_total_usd: 2000.0
+    monthly_savings_usd: 21200.0
+    savings_pct: 91.38
+  invariants:
+    tos_compliant: true
+    residency_preserved: true
+    max_added_latency_ms: 86400000
+    semantic_class: EQUIVALENT_CHUNKED_REDUCE
+- id: azure_r2_openai_reasoning_factory
+  name: Azure + Cloudflare R2 + OpenAI o3 Prompt Cache x Flex Processing Pipeline
+  description: '4-step multi-cloud reasoning factory: routes internal Azure Blob analytics through same-region Private Endpoints
+    ($0/GB), migrates 80 TB external distribution to Cloudflare R2 ($0/GB), and combines OpenAI o3 Prompt Caching (75% off)
+    with OpenAI Flex Processing (50% off -> $0.25/1M cached input, $1.00/1M uncached input, $4.00/1M output).'
+  residency: US
+  sla_mode: flex_variable_latency
+  steps:
+  - azure_blob_egress_to_private_endpoint
+  - azure_blob_egress_to_cloudflare_r2
+  - openai_o3_uncached_to_prompt_cache
+  - openai_o3_sync_to_flex_processing
+  workload_monthly:
+    egress_azure_internal_misrouted_gb: 20000
+    egress_azure_internet_gb: 80000
+    egress_total_gb: 100000
+    input_tokens_millions: 3000
+    cached_prefix_fraction: 0.8
+    output_tokens_millions: 300
+    model: o3
+  cost_breakdown_usd:
+    baseline_egress_usd: 8700.0
+    baseline_input_tokens_usd: 6000.0
+    baseline_output_tokens_usd: 2400.0
+    baseline_total_usd: 17100.0
+    optimized_egress_usd: 0.0
+    optimized_input_tokens_usd: 1200.0
+    optimized_output_tokens_usd: 1200.0
+    optimized_total_usd: 2400.0
+    monthly_savings_usd: 14700.0
+    savings_pct: 85.96
+  invariants:
+    tos_compliant: true
+    residency_preserved: true
+    max_added_latency_ms: 60000
+    semantic_class: EQUIVALENT_CACHE_PREFIX
+blocked_scenarios:
+- id: long_context_egress_deadlock
+  name: Cross-Cloud Egress + >200K Long-Context Cliff + Cache-Busting Prefix Deadlock
+  description: Enterprise US-residency RAG workload pulling 60 TB/mo from AWS S3 over the internet and sending 260,000-token
+    prompts with a dynamic request timestamp injected at the start of the system prompt (busting byte-exact prompt-cache prefix
+    matching) into a >200K 2x-priced long-context endpoint. No combination of existing vendor pricing buttons alone can bridge
+    (gt_200k, cold, unaligned_prefix) -> (le_200k, warm_5m, canonical_prefix) while preserving US residency and lossless semantics.
+  initial_state:
+    provider: aws
+    transport: s3_internet_egress
+    residency: US
+    cache_state: cold
+    batch_mode: sync
+    context_tier: gt_200k
+    prefix_aligned: false
+  target_state:
+    provider: aws
+    transport: bedrock_sync_cached
+    residency: US
+    cache_state: warm_5m
+    batch_mode: sync
+    context_tier: le_200k
+    prefix_aligned: true
+  blocking_gap:
+    reason: 'Lean 4 proof obligation fails between aws_s3_egress_to_cloudflare_r2 / cross_artery_s3_colocate_bedrock_vpc and
+      aws_bedrock_claude_uncached_to_prompt_cache: domain_in.context_tier = gt_200k cannot unify with le_200k, and dynamic
+      leading timestamp violates EQUIVALENT_CACHE_PREFIX.'
+    required_missing_morphism: M_star_context_cliff_prefix_proxy
+    missing_morphism_signature:
+      domain_in:
+        provider: aws
+        transport: bedrock_sync_uncached
+        residency: US
+        cache_state: cold
+        batch_mode: sync
+        context_tier: gt_200k
+      domain_out:
+        provider: aws
+        transport: bedrock_sync_uncached
+        residency: US
+        cache_state: cold
+        batch_mode: sync
+        context_tier: le_200k
+      required_semantic_class: EQUIVALENT_CHUNKED_REDUCE
+      required_glue_modules:
+      - glue/context_cliff_prefix_proxy.py
+      - glue/zero_egress_cache_bridge.py
+  workload_monthly:
+    egress_s3_internet_gb: 60000
+    input_tokens_millions: 2000
+    avg_prompt_tokens: 260000
+    chunk_cap_tokens: 180000
+    cached_prefix_fraction_after_M_star: 0.85
+    output_tokens_millions: 100
+  projected_impact_after_interpolation_usd:
+    baseline_egress_usd: 5400.0
+    baseline_input_tokens_usd: 12000.0
+    baseline_output_tokens_usd: 2250.0
+    baseline_total_usd: 19650.0
+    healed_egress_usd: 0.0
+    healed_input_tokens_usd: 1703.25
+    healed_output_tokens_usd: 1500.0
+    healed_total_usd: 3203.25
+    monthly_savings_usd: 16446.75
+    savings_pct: 83.7

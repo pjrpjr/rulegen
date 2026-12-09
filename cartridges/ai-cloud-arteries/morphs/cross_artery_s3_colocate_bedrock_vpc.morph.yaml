@@ -1,0 +1,49 @@
+id: cross_artery_s3_colocate_bedrock_vpc
+name: 'Cross-Artery Glue: AWS S3 Internet Egress -> Same-Region S3 + Bedrock Private VPC Pipeline'
+artery: cross_artery_glue
+vendor: AWS
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: aws
+  transport: s3_internet_egress
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+domain_out:
+  provider: aws
+  transport: bedrock_sync_uncached
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+cost:
+  unit: per_gb
+  baseline_microusd: 90000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: Couples Artery A (S3 same-region zero-egress transfer $0.09 -> $0.00/GB) directly into Artery B (Bedrock
+    Prompt Caching / Batch Inference) with US residency preserved
+invariants:
+  latency_delta_ms: -20
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official AWS S3 same-region free data transfer directly feeds Amazon Bedrock in the same AWS Region without
+    public internet traversal.
+source:
+  official_url: https://aws.amazon.com/s3/pricing/
+  snapshot_file: snapshots/cross_artery_s3_colocate_bedrock_vpc.txt
+  snapshot_sha256: c1d910f09d5b2cbb6958a530a96d29c47f2ecd7ef844acceb88753a77d5b1a21
+  fetched_at: '2026-12-09'
+  excerpt: Data transferred from an Amazon S3 bucket to any AWS service(s) within the same AWS Region as the S3 bucket is
+    free ($0.00/GB vs $0.09/GB internet egress).
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

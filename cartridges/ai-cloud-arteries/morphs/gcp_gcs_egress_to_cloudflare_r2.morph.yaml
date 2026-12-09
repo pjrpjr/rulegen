@@ -1,0 +1,48 @@
+id: gcp_gcs_egress_to_cloudflare_r2
+name: GCP Cloud Storage Internet Egress -> Cloudflare R2 Zero-Egress
+artery: cloud_egress
+vendor: Cloudflare
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: gcp
+  transport: gcs_internet_egress
+  residency: GLOBAL
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: cloudflare
+  transport: cloudflare_r2_zero_egress
+  residency: GLOBAL
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 120000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: GCP Cloud Storage Internet Egress ($0.12/GiB) -> Cloudflare R2 Zero-Egress ($0.00/GB)
+invariants:
+  latency_delta_ms: 0
+  max_added_latency_ms: 15
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official Cloudflare R2 object storage charges $0.00 egress for all storage classes, legally eliminating
+    GCP $0.12/GiB internet egress on public/multi-cloud reads.
+source:
+  official_url: https://developers.cloudflare.com/r2/pricing/
+  snapshot_file: snapshots/gcp_gcs_egress_to_cloudflare_r2.txt
+  snapshot_sha256: 67dc94fe68b05218724b7c8d9cf0125fd3447999a968de25ea81e606466a278f
+  fetched_at: '2026-12-09'
+  excerpt: 'There are no charges for egress for any storage class. Egress (data transfer to Internet): Free. (Compare GCP
+    Cloud Storage General network usage: $0.12 / 1 gibibyte.)'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

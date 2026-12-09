@@ -1,0 +1,66 @@
+id: ai-cloud-arteries
+name: AI-Era Infrastructure Dual Arteries (Cloud Egress x AI Inference)
+version: 1.0.0
+author_id: rulegen-core
+license: Apache-2.0
+schema_version: 1.0.0
+fetched_at: '2026-12-09'
+description: Official vendor-documentation-verified, 100% ToS-compliant cost-optimization morphisms covering Artery A (AWS/GCP/Azure/Cloudflare/Bandwidth
+  Alliance egress cliffs), Artery B (OpenAI/Anthropic/Gemini/Bedrock/Vertex Prompt Caching, Batch, Flex, and >200K/>100K cliffs),
+  and Cross-Artery coupling morphisms.
+arteries:
+- cloud_egress
+- ai_inference
+- cross_artery_glue
+counts:
+  total: 45
+  cloud_egress: 19
+  ai_inference: 24
+  cross_artery_glue: 2
+chains_file: chains/verified_chains.yaml
+morphs:
+- aws_nat_to_s3_gateway_endpoint
+- aws_nat_to_dynamodb_gateway_endpoint
+- aws_s3_egress_to_cloudfront_origin
+- aws_s3_egress_to_cloudflare_r2
+- aws_cross_az_to_same_az
+- aws_nat_to_privatelink_interface
+- aws_s3_cross_region_to_same_region_bedrock
+- aws_s3_egress_to_express_one_zone_same_az
+- backblaze_b2_egress_to_bandwidth_alliance
+- digitalocean_spaces_egress_to_bandwidth_alliance
+- oci_object_egress_to_bandwidth_alliance
+- wasabi_s3_egress_to_bandwidth_alliance
+- gcp_gcs_egress_to_private_google_access_vertex
+- gcp_gcs_egress_to_cloudflare_r2
+- gcp_gcs_multiregion_to_cloud_cdn_fill
+- gcp_inter_zone_to_same_zone
+- azure_blob_egress_to_private_endpoint
+- azure_blob_egress_to_cloudflare_r2
+- aws_ec2_internet_egress_to_bedrock_privatelink
+- openai_gpt4o_uncached_to_prompt_cache
+- openai_gpt41_uncached_to_prompt_cache
+- openai_o3_uncached_to_prompt_cache
+- openai_sync_to_batch_api
+- openai_o3_sync_to_flex_processing
+- anthropic_sonnet_uncached_to_cache_5m
+- anthropic_sonnet_uncached_to_cache_1h
+- anthropic_opus_uncached_to_cache_5m
+- anthropic_haiku_uncached_to_cache_5m
+- anthropic_sonnet_sync_to_batch_api
+- anthropic_sonnet_cache_plus_batch_stacked
+- anthropic_claude_long_context_cliff_to_standard
+- anthropic_haiku55_long_context_100k_to_standard
+- gemini_25_pro_uncached_to_context_cache
+- gemini_25_flash_uncached_to_context_cache
+- gemini_25_pro_sync_to_batch_api
+- gemini_25_pro_gt_200k_to_le_200k
+- gemini_31_pro_gt_200k_to_le_200k
+- aws_bedrock_claude_uncached_to_prompt_cache
+- aws_bedrock_claude_sync_to_batch
+- gcp_vertex_gemini_sync_to_cache_and_batch
+- gcp_vertex_gemini_uncached_to_context_cache
+- aws_bedrock_claude_opus_uncached_to_prompt_cache
+- openai_gpt41_mini_uncached_to_prompt_cache
+- cross_artery_s3_colocate_bedrock_vpc
+- cross_artery_gcs_colocate_vertex_pga

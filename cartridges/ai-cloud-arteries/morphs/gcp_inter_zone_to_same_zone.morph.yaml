@@ -1,0 +1,48 @@
+id: gcp_inter_zone_to_same_zone
+name: GCP Inter-Zone Egress -> Same-Zone Compute Co-location
+artery: cloud_egress
+vendor: GCP
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: gcp
+  transport: gcp_inter_zone_vm_egress
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: gcp
+  transport: gcp_same_zone_internal_ip
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 10000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: GCP Inter-Zone VM-to-VM data transfer ($0.01/GiB) -> Same-Zone internal IP co-location ($0.00/GiB)
+invariants:
+  latency_delta_ms: -1
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official Google Cloud VPC Network Pricing bills $0.01/GiB for VM-to-VM traffic across different zones
+    in the same region and $0.00/GiB within the same zone via internal IPs.
+source:
+  official_url: https://cloud.google.com/vpc/network-pricing
+  snapshot_file: snapshots/gcp_inter_zone_to_same_zone.txt
+  snapshot_sha256: c5577348a3ce5cb592c92528273ba38b7d550bd6929d505d9a8a3bbc58b15167
+  fetched_at: '2026-12-09'
+  excerpt: 'VM-to-VM data transfer when the source and destination VM are in different zones of the same Google Cloud region:
+    $0.01 / 1 gibibyte.'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

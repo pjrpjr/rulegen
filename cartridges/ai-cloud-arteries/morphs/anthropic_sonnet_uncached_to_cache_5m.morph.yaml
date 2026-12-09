@@ -1,0 +1,49 @@
+id: anthropic_sonnet_uncached_to_cache_5m
+name: Anthropic Claude Sonnet 4.6/4.5 Uncached -> Prompt Caching 5m TTL (90% Off Read)
+artery: ai_inference
+vendor: Anthropic
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: anthropic
+  transport: sync_uncached_api
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+domain_out:
+  provider: anthropic
+  transport: sync_cached_api
+  residency: US
+  cache_state: warm_5m
+  batch_mode: sync
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 3000000
+  optimized_microusd: 300000
+  multiplier_num: 1
+  multiplier_den: 10
+  formula_human: Claude Sonnet 4.6/4.5 base input ($3.00/1M) -> 5m TTL cache read ($0.30/1M; 90% off read, 1.25x = $3.75/1M
+    write)
+invariants:
+  latency_delta_ms: -300
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EQUIVALENT_CACHE_PREFIX
+  tos_compliant: true
+  tos_justification: Official Anthropic Prompt Caching with 5-minute TTL reduces cache hit input tokens by 90% (0.1x base
+    input) after 1 reuse hit.
+source:
+  official_url: https://platform.claude.com/docs/en/about-claude/pricing
+  snapshot_file: snapshots/anthropic_sonnet_uncached_to_cache_5m.txt
+  snapshot_sha256: 5eb9ca067f4e9f0a635014a24fbb8726d309932bc769f4138bd6c45acc4f8162
+  fetched_at: '2026-12-09'
+  excerpt: '| Claude Sonnet 4.6 | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok | (5-minute cache write:
+    1.25x; Cache read: 0.1x base input price).'
+dynamic:
+  is_dynamic: true
+  ttl_seconds: 300
+  cache_write_overhead_pct: 25
+  cache_read_discount_pct: 90
+  min_reuse_hits: 1

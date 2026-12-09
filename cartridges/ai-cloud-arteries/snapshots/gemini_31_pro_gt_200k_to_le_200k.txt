@@ -1,0 +1,17 @@
+Vendor: Google (Gemini Developer API / Google AI Studio)
+Feature: Gemini 3.1 Pro Preview >200K 2x Long-Context Pricing Cliff -> <=200K Standard Tier
+Official URL: https://ai.google.dev/gemini-api/docs/pricing
+Live Markdown Source: https://aistudio.google.com/docs/pricing.md
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Gemini 3.1 Pro Preview, per 1M tokens):
+- Standard Input: $2.00 (prompts <= 200k tokens) vs $4.00 (prompts > 200k tokens — exact 2x cliff!)
+- Standard Output: $12.00 (prompts <= 200k tokens) vs $18.00 (prompts > 200k tokens)
+- Context Caching: $0.20 (<= 200k) vs $0.40 (> 200k)
+- Batch Input: $1.00 (<= 200k) vs $2.00 (> 200k)
+
+Verbatim Excerpt from https://aistudio.google.com/docs/pricing.md:
+"## Gemini 3.1 Pro Preview"
+"Input price: $2.00, prompts <= 200k tokens | $4.00, prompts > 200k tokens"
+"Output price (including thinking tokens): $12.00, prompts <= 200k tokens | $18.00, prompts > 200k"
+"Context caching price: $0.20, prompts <= 200k tokens | $0.40, prompts > 200k"

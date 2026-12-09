@@ -1,0 +1,48 @@
+id: backblaze_b2_egress_to_bandwidth_alliance
+name: Backblaze B2 Internet Egress -> Cloudflare Bandwidth Alliance
+artery: cloud_egress
+vendor: Backblaze
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: backblaze
+  transport: b2_public_internet_egress
+  residency: GLOBAL
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: cloudflare
+  transport: bandwidth_alliance_zero_egress
+  residency: GLOBAL
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 10000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: Backblaze B2 overage egress above 3x storage ($0.01/GB) -> Cloudflare Bandwidth Alliance partner CDN ($0.00/GB)
+invariants:
+  latency_delta_ms: -10
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official Backblaze B2 pricing explicitly states egress above 3x monthly average storage is free through
+    CDN partners including Cloudflare Bandwidth Alliance.
+source:
+  official_url: https://www.backblaze.com/cloud-storage/pricing
+  snapshot_file: snapshots/backblaze_b2_egress_to_bandwidth_alliance.txt
+  snapshot_sha256: 2d0aeef04c52f1a41bb84e8c0e1b7f8f40bc69a16211b89fc539eac1b446989d
+  fetched_at: '2026-12-09'
+  excerpt: Egress above 3x monthly average storage is also free through many CDN and compute partners; otherwise, overage
+    is billed at $0.01 per GB.
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

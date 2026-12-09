@@ -1,0 +1,49 @@
+id: anthropic_sonnet_sync_to_batch_api
+name: Anthropic Claude Sonnet 4.6 Sync -> Message Batches API (50% Off)
+artery: ai_inference
+vendor: Anthropic
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: anthropic
+  transport: sync_uncached_api
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+domain_out:
+  provider: anthropic
+  transport: batch_async_api
+  residency: US
+  cache_state: cold
+  batch_mode: async_24h
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 3000000
+  optimized_microusd: 1500000
+  multiplier_num: 1
+  multiplier_den: 2
+  formula_human: Claude Sonnet 4.6 Sync ($3.00/1M input, $15.00/1M output) -> Message Batches API ($1.50/1M input, $7.50/1M
+    output; 50% off)
+invariants:
+  latency_delta_ms: 1800000
+  max_added_latency_ms: 86400000
+  residency_preserved: true
+  semantic_class: EQUIVALENT_ASYNC_BATCH
+  tos_compliant: true
+  tos_justification: Official Anthropic Message Batches API provides a flat 50% discount on all input and output tokens for
+    asynchronous workloads.
+source:
+  official_url: https://platform.claude.com/docs/en/about-claude/pricing
+  snapshot_file: snapshots/anthropic_sonnet_sync_to_batch_api.txt
+  snapshot_sha256: 03cc2949a6cd0a3f56c9ed6bf8f6a57661bc4a2b51a1c3210ed8714e487831d7
+  fetched_at: '2026-12-09'
+  excerpt: The Batch API allows asynchronous processing of large volumes of requests with a 50 percent discount on both input
+    and output tokens. | Claude Sonnet 4.6 | $1.50 / MTok | $7.50 / MTok |
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

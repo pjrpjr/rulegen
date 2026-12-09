@@ -1,0 +1,48 @@
+id: azure_blob_egress_to_private_endpoint
+name: Azure Blob Storage Internet Egress -> Azure Private Endpoint / Same-Region Compute
+artery: cloud_egress
+vendor: Azure
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: azure
+  transport: azure_blob_internet_egress
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: azure
+  transport: azure_private_endpoint_same_region
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 87000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: Azure Zone 1 Internet Data Transfer Out ($0.087/GB) -> Same-Region Azure Private Endpoint / Compute ($0.00/GB)
+invariants:
+  latency_delta_ms: -5
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official Microsoft Azure Bandwidth pricing confirms data transfer between Azure services in the same
+    region is free ($0.00/GB) versus $0.087/GB Zone 1 internet egress.
+source:
+  official_url: https://azure.microsoft.com/en-us/pricing/details/bandwidth/
+  snapshot_file: snapshots/azure_blob_egress_to_private_endpoint.txt
+  snapshot_sha256: 842f4125c7185085db38d5ede7fea724347fd5f9070c7d09cd5198cb49e95297
+  fetched_at: '2026-12-09'
+  excerpt: 'First 100 GB/Month: Free; Next 10 TB/Month (Zone 1): $0.087 per GB. Is data transfer between Azure services located
+    within the same region charged? No.'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

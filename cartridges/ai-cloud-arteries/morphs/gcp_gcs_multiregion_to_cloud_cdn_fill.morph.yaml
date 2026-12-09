@@ -1,0 +1,49 @@
+id: gcp_gcs_multiregion_to_cloud_cdn_fill
+name: GCP Cloud Storage Internet Egress -> GCP Cloud CDN Cache Fill (NA/EU)
+artery: cloud_egress
+vendor: GCP
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: gcp
+  transport: gcs_internet_egress
+  residency: US
+  cache_state: cold
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: gcp
+  transport: gcp_cloud_cdn_cache_fill
+  residency: US
+  cache_state: warm_1h
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 120000
+  optimized_microusd: 10000
+  multiplier_num: 1
+  multiplier_den: 12
+  formula_human: GCP Cloud Storage direct internet egress ($0.12/GiB) -> Cloud CDN Cache Fill within NA/EU ($0.01/GiB; 91.67%
+    reduction on origin fill)
+invariants:
+  latency_delta_ms: -20
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official Google Cloud CDN pricing documents $0.01/GiB intra-region/NA-EU cache fill from Cloud Storage
+    origins versus $0.12/GiB direct internet egress.
+source:
+  official_url: https://cloud.google.com/cdn/pricing
+  snapshot_file: snapshots/gcp_gcs_multiregion_to_cloud_cdn_fill.txt
+  snapshot_sha256: f40b431a8498b4ec014f3f0ee117686c22d4cdb41cfa76cb10d12234ed9e4b63
+  fetched_at: '2026-12-09'
+  excerpt: 'Cache fill: $0.01-$0.04 per GiB ($0.01/GiB within North America or Europe) versus $0.12/GiB direct GCS internet
+    egress.'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

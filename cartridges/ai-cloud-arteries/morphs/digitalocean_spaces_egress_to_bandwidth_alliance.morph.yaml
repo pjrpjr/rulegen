@@ -1,0 +1,49 @@
+id: digitalocean_spaces_egress_to_bandwidth_alliance
+name: DigitalOcean Spaces Egress -> Cloudflare Bandwidth Alliance / Private Spaces
+artery: cloud_egress
+vendor: DigitalOcean
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: digitalocean
+  transport: spaces_public_egress
+  residency: GLOBAL
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: cloudflare
+  transport: bandwidth_alliance_zero_egress
+  residency: GLOBAL
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 10000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: DigitalOcean Spaces outbound transfer overage ($0.01/GiB) -> Cloudflare Bandwidth Alliance / internal VPC
+    Spaces route ($0.00/GB)
+invariants:
+  latency_delta_ms: -8
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official DigitalOcean Spaces documentation and Cloudflare Bandwidth Alliance partnership waive outbound
+    bandwidth fees for qualifying Cloudflare-proxied and VPC-internal routes.
+source:
+  official_url: https://docs.digitalocean.com/products/spaces/details/pricing/
+  snapshot_file: snapshots/digitalocean_spaces_egress_to_bandwidth_alliance.txt
+  snapshot_sha256: c780024dc07d56e3217f811b0b7f4ff1ba6e04525e1802283fa7669ae1fb52d1
+  fetched_at: '2026-12-09'
+  excerpt: Spaces subscriptions include 1,024 GiB of outbound data transfer (from Spaces buckets to the internet), which is
+    shared between all buckets. Additional outbound transfer is $0.01 per GiB.
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

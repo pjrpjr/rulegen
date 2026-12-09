@@ -1,0 +1,14 @@
+Vendor: Amazon Web Services (AWS)
+Feature: Amazon S3 Cross-Region Data Transfer vs. Same-Region AWS Service / Bedrock Co-location
+Official URL: https://aws.amazon.com/s3/pricing/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- Amazon S3 Inter-Region Data Transfer OUT (US-West Oregon -> US-East N. Virginia): $0.02 per GB ($20,000 microusd/GB)
+- Data transferred from an Amazon S3 bucket to any AWS service(s) within the same AWS Region: $0.00 per GB (Free)
+
+Verbatim Excerpt from https://aws.amazon.com/s3/pricing/:
+"Inter-region Data Transfer OUT from US-West (Oregon) to US-East (N. Virginia) is $0.02 per GB"
+"You pay for all bandwidth into and out of Amazon S3, except for the following:
+Data transferred between S3 buckets in the same AWS Region.
+Data transferred from an Amazon S3 bucket to any AWS service(s) within the same AWS Region as the S3 bucket (including to a different account in the same AWS Region)."

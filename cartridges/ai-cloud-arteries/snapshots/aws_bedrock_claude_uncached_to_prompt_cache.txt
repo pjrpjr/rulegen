@@ -1,0 +1,15 @@
+Vendor: Amazon Web Services (Amazon Bedrock)
+Feature: Amazon Bedrock Prompt Caching for Anthropic Claude Sonnet 4.6 / 4.5
+Official URL: https://aws.amazon.com/bedrock/pricing/
+Supplemental Official URL: https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Amazon Bedrock Claude Sonnet 4.6 / 4.5, per 1M tokens):
+- Price per 1M input tokens (On-Demand): $3.00 ($3,000,000 microusd)
+- Price per 1M input tokens (5m cache write, 1.25x): $3.75
+- Price per 1M input tokens (1h cache write, 2x): $6.00
+- Price per 1M input tokens (cache read, 0.1x): $0.30 ($300,000 microusd; 90% discount)
+- Price per 1M output tokens: $15.00
+
+Verbatim Header Excerpt from https://aws.amazon.com/bedrock/pricing/:
+"Anthropic models: Price per 1M input tokens | Price per 1M output tokens | Price per 1M input tokens (batch) | Price per 1M output tokens (batch) | Price per 1M input tokens (5m cache write) | Price per 1M input tokens (1h cache write) | Price per 1M input tokens (cache read) ... Claude Sonnet 4.6 ... Claude Sonnet 4.5"

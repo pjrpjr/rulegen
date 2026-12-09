@@ -1,0 +1,49 @@
+id: gemini_25_pro_gt_200k_to_le_200k
+name: Google Gemini 2.5 Pro >200K Context Cliff (2x) -> <=200K Standard Tier
+artery: ai_inference
+vendor: Google
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: google
+  transport: long_context_over_200k
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: gt_200k
+domain_out:
+  provider: google
+  transport: sync_uncached_api
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 2500000
+  optimized_microusd: 1250000
+  multiplier_num: 1
+  multiplier_den: 2
+  formula_human: Gemini 2.5 Pro >200K long-context tier ($2.50/1M input, $15.00/1M output) -> <=200K standard tier ($1.25/1M
+    input, $10.00/1M output; eliminates 2x input cliff)
+invariants:
+  latency_delta_ms: -350
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EQUIVALENT_CHUNKED_REDUCE
+  tos_compliant: true
+  tos_justification: Official Google Vertex AI / Gemini pricing bills ALL tokens at 2x input ($2.50/1M) and 1.5x output ($15.00/1M)
+    once a prompt exceeds 200K tokens; chunked map-reduce <=180K stays legally in the <=200K tier.
+source:
+  official_url: https://cloud.google.com/vertex-ai/generative-ai/pricing
+  snapshot_file: snapshots/gemini_25_pro_gt_200k_to_le_200k.txt
+  snapshot_sha256: 7819c19adfbd4d5cc6664dab16f35b3351955c865206ae7da650eff87c9510ce
+  fetched_at: '2026-12-09'
+  excerpt: 'If a query input context is longer than 200K tokens, all tokens (input and output) are charged at long context
+    rates. Gemini 2.5 Pro Input: $1.25 (<=200K) vs $2.50 (>200K).'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

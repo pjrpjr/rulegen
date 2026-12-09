@@ -1,0 +1,16 @@
+Vendor: Cloudflare + Google Cloud Platform (comparison)
+Feature: GCP Cloud Storage Internet Egress vs. Cloudflare R2 Zero-Egress Storage
+Official URL: https://developers.cloudflare.com/r2/pricing/
+Baseline Comparison URL: https://cloud.google.com/storage/pricing
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- GCP Cloud Storage General Network Usage (NA/EU 0-10 TiB/mo): $0.12 per GiB ($120,000 microusd/GiB)
+- Cloudflare R2 Egress (data transfer to Internet): $0.00 per GB (Free)
+
+Verbatim Excerpt from https://cloud.google.com/storage/pricing:
+"General network usage: $0.12 / 1 gibibyte, per 1 month / account"
+
+Verbatim Excerpt from https://developers.cloudflare.com/r2/pricing/:
+"There are no charges for egress for any storage class."
+"Egress (data transfer to Internet): Free"
