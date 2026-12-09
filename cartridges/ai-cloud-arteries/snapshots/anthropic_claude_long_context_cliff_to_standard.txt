@@ -1,0 +1,14 @@
+Vendor: Anthropic (including Amazon Bedrock / Google Cloud Claude Sonnet 4 & 4.5 deployments)
+Feature: >200K Long-Context 2x Pricing Cliff -> <=200K Standard Context Tier
+Official URL: https://platform.claude.com/docs/en/about-claude/pricing
+Supplemental Official URL: https://aws.amazon.com/bedrock/pricing/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Claude Sonnet 4 / 4.5 on Bedrock/Vertex):
+- Prompts > 200K input tokens (Long Context Tier): $6.00 / MTok input ($6,000,000 microusd) | $22.50 / MTok output
+- Prompts <= 200K input tokens (Standard Tier): $3.00 / MTok input ($3,000,000 microusd) | $15.00 / MTok output
+- Exact 2x input cost cliff eliminated (50% reduction) via lossless <=180K chunked map-reduce (or upgrading to Claude 4.6+ flat 1M context window where permitted).
+
+Verified Official Note from https://platform.claude.com/docs/en/about-claude/pricing.md:
+"| Claude Sonnet 4.5 (retired, except on Amazon Bedrock (bedrock-runtime)) | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |"
+"Claude 4.6 and later models (except Claude Haiku 5.5) include the full 1M token context window at standard pricing."

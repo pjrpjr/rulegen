@@ -1,0 +1,49 @@
+id: aws_s3_egress_to_cloudfront_origin
+name: AWS S3 Internet Egress -> CloudFront S3 Origin Fetch
+artery: cloud_egress
+vendor: AWS
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: aws
+  transport: s3_internet_egress
+  residency: GLOBAL
+  cache_state: cold
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: aws
+  transport: cloudfront_s3_origin_fetch
+  residency: GLOBAL
+  cache_state: warm_1h
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 90000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: AWS S3 Data Transfer OUT to Internet ($0.09/GB) -> S3-to-CloudFront Origin Fetch ($0.00/GB; plus 1 TB/mo
+    Always-Free edge delivery)
+invariants:
+  latency_delta_ms: -15
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official Amazon S3 and CloudFront pricing explicitly waives data transfer out charges from S3 origins
+    to CloudFront.
+source:
+  official_url: https://aws.amazon.com/s3/pricing/
+  snapshot_file: snapshots/aws_s3_egress_to_cloudfront_origin.txt
+  snapshot_sha256: 7192e1e886fd1ddc391f8a585463a35148cebf2d94ba490dc4c65fed0cb5d630
+  fetched_at: '2026-12-09'
+  excerpt: 'You pay for all bandwidth into and out of Amazon S3, except for the following: Data transferred out to Amazon
+    CloudFront (CloudFront). The Data Transfer out charge from Amazon S3 ... to internet is $0.09 per GB.'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

@@ -1,0 +1,15 @@
+Vendor: Cloudflare (comparing against AWS S3)
+Feature: Cloudflare R2 Zero-Egress S3-Compatible Object Storage
+Official URL: https://developers.cloudflare.com/r2/pricing/
+Comparison Baseline URL: https://aws.amazon.com/s3/pricing/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- Baseline AWS S3 Data Transfer OUT to Internet (First 10 TB/mo): $0.09 per GB ($90,000 microusd/GB)
+- Cloudflare R2 Egress (data transfer to Internet): $0.00 per GB (Free across all storage classes)
+- Cloudflare R2 Standard Storage: $0.015/GB-month (existing subscriptions through March 15, 2027) / $0.0185/GB-month (new subscriptions from Jan 1, 2027)
+
+Verbatim Excerpt from https://developers.cloudflare.com/r2/pricing/:
+"For the Infrequent Access storage class, data retrieval fees apply. There are no charges for egress for any storage class."
+"All other R2 rates stay the same, and egress remains free."
+"Egress (data transfer to Internet): Free"

@@ -1,0 +1,13 @@
+Vendor: Google Cloud Platform (Vertex AI)
+Feature: Vertex AI Gemini 2.5 Pro Context Caching (Implicit & Explicit)
+Official URL: https://cloud.google.com/vertex-ai/generative-ai/pricing
+Live Resolved URL: https://cloud.google.com/model-garden/pricing
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Vertex AI Gemini 2.5 Pro, per 1M tokens):
+- Input <= 200K tokens: $1.25 / 1M ($1,250,000 microusd)
+- Cached Input <= 200K tokens: $0.125 / 1M ($125,000 microusd; 90% discount)
+- Implicit caching is enabled automatically on Vertex AI with $0 baseline storage fee.
+
+Verbatim Excerpt from https://cloud.google.com/model-garden/pricing:
+"Gemini 2.5 Pro | Input (text, image, video, audio) | <= 200K: $1.25 | <= 200K cached input tokens: $0.125"

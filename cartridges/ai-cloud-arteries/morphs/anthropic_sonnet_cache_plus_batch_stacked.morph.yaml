@@ -1,0 +1,49 @@
+id: anthropic_sonnet_cache_plus_batch_stacked
+name: Anthropic Claude Sonnet 4.6 -> Stacked Prompt Cache + Message Batches (95% Off Cached Input)
+artery: ai_inference
+vendor: Anthropic
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: anthropic
+  transport: batch_async_api
+  residency: US
+  cache_state: cold
+  batch_mode: async_24h
+  context_tier: le_200k
+domain_out:
+  provider: anthropic
+  transport: batch_cached_async_api
+  residency: US
+  cache_state: warm_1h
+  batch_mode: async_24h
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 1500000
+  optimized_microusd: 150000
+  multiplier_num: 1
+  multiplier_den: 10
+  formula_human: Claude Sonnet 4.6 Batch uncached ($1.50/1M) -> Batch + 1h Prompt Cache stacked ($0.15/1M read = 0.5 x 0.1
+    x $3.00 = 95% off base!)
+invariants:
+  latency_delta_ms: 0
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EQUIVALENT_CACHE_PREFIX
+  tos_compliant: true
+  tos_justification: 'Officially documented by Anthropic: prompt caching multipliers explicitly stack with the 50% Message
+    Batches API discount (1h TTL recommended for batches).'
+source:
+  official_url: https://platform.claude.com/docs/en/build-with-claude/batch-processing
+  snapshot_file: snapshots/anthropic_sonnet_cache_plus_batch_stacked.txt
+  snapshot_sha256: 77b404b7cf6097d7838bca259b1db23cdf91b617ece3a0443c4c25efd14b2604
+  fetched_at: '2026-12-09'
+  excerpt: The Message Batches API supports prompt caching, allowing you to potentially reduce costs and processing time for
+    batch requests. The pricing discounts from prompt caching stack with the Batch API 50% discount.
+dynamic:
+  is_dynamic: true
+  ttl_seconds: 3600
+  cache_write_overhead_pct: 100
+  cache_read_discount_pct: 90
+  min_reuse_hits: 2

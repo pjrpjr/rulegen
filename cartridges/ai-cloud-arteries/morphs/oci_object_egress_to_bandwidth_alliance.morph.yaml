@@ -1,0 +1,48 @@
+id: oci_object_egress_to_bandwidth_alliance
+name: Oracle OCI Object Storage Egress -> Cloudflare Bandwidth Alliance
+artery: cloud_egress
+vendor: Oracle
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: oci
+  transport: oci_public_internet_egress
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: cloudflare
+  transport: bandwidth_alliance_zero_egress
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 8500
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: Oracle OCI NA/EU Outbound Data Transfer over 10 TB ($0.0085/GB) -> Cloudflare Bandwidth Alliance ($0.00/GB)
+invariants:
+  latency_delta_ms: -5
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official Cloudflare and Oracle Bandwidth Alliance partnership waives outbound data transfer fees between
+    OCI and Cloudflare for mutual customers.
+source:
+  official_url: https://www.cloudflare.com/bandwidth-alliance/
+  snapshot_file: snapshots/oci_object_egress_to_bandwidth_alliance.txt
+  snapshot_sha256: 2edb1dd68fb5691da87ee2187a8011f1dddabc1a355039b4d4c876707af7248c
+  fetched_at: '2026-12-09'
+  excerpt: Cloudflare and Oracle join forces to help eliminate data transfer fees and ease path to multi-cloud. Learn how
+    Cloudflare and Oracle joined forces to waive bandwidth fees for mutual customers.
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

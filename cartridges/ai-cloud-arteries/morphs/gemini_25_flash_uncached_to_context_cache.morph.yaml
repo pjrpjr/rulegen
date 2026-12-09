@@ -1,0 +1,47 @@
+id: gemini_25_flash_uncached_to_context_cache
+name: Google Gemini 2.5 Flash Uncached -> Gemini Context Caching (90% Off Cached Input)
+artery: ai_inference
+vendor: Google
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: google
+  transport: sync_uncached_api
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+domain_out:
+  provider: google
+  transport: sync_cached_api
+  residency: US
+  cache_state: warm_1h
+  batch_mode: sync
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 300000
+  optimized_microusd: 30000
+  multiplier_num: 1
+  multiplier_den: 10
+  formula_human: Gemini 2.5 Flash text/image/video input ($0.30/1M) -> Context Caching read ($0.03/1M; 90% discount)
+invariants:
+  latency_delta_ms: -100
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EQUIVALENT_CACHE_PREFIX
+  tos_compliant: true
+  tos_justification: Official Google Gemini 2.5 Flash Context Caching reduces repeated context prefix cost by 90% ($0.30 ->
+    $0.03 per 1M tokens).
+source:
+  official_url: https://cloud.google.com/vertex-ai/generative-ai/pricing
+  snapshot_file: snapshots/gemini_25_flash_uncached_to_context_cache.txt
+  snapshot_sha256: 22a4d2580c99218cf9f02725001ecea2d5da8b40f70321111d58fc18562b5bc6
+  fetched_at: '2026-12-09'
+  excerpt: 'Gemini 2.5 Flash Input (text, image, video): $0.30 / 1M; Cached input tokens: $0.03 / 1M (exact 90% discount).'
+dynamic:
+  is_dynamic: true
+  ttl_seconds: 3600
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 90
+  min_reuse_hits: 2

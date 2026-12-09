@@ -1,0 +1,12 @@
+Vendor: Amazon Web Services (AWS)
+Feature: EC2 Cross-AZ Data Transfer vs. Same-AZ Private IP Co-location
+Official URL: https://aws.amazon.com/ec2/pricing/on-demand/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- Data transferred between EC2 instances in different Availability Zones in the same AWS Region: $0.01 per GB out + $0.01 per GB in = $0.02 per GB ($20,000 microusd/GB)
+- Data transferred between EC2 instances in the SAME Availability Zone using private IPv4 addresses: $0.00 per GB (Free)
+
+Official Policy Reference (https://aws.amazon.com/ec2/pricing/on-demand/ Data Transfer section):
+- Cross-AZ regional data transfer charges apply in both directions ($0.01/GB egress from source AZ + $0.01/GB ingress to target AZ = $0.02/GB total).
+- Co-locating tightly coupled compute/retrieval workers in the same Availability Zone using private IP addresses reduces inter-node data transfer charges to $0.00/GB and lowers round-trip latency.

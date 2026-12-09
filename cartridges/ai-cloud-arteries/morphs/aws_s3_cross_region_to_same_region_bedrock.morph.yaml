@@ -1,0 +1,50 @@
+id: aws_s3_cross_region_to_same_region_bedrock
+name: AWS S3 Cross-Region Transfer -> Same-Region S3 + Bedrock Co-location
+artery: cloud_egress
+vendor: AWS
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: aws
+  transport: s3_cross_region_transfer
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: aws
+  transport: s3_same_region_aws_service
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 20000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: AWS S3 Inter-Region Data Transfer OUT ($0.02/GB US-West to US-East) -> Same-Region S3 to AWS service/Bedrock
+    ($0.00/GB)
+invariants:
+  latency_delta_ms: -35
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official Amazon S3 pricing explicitly exempts data transferred from an S3 bucket to any AWS service (including
+    Amazon Bedrock) within the same AWS Region.
+source:
+  official_url: https://aws.amazon.com/s3/pricing/
+  snapshot_file: snapshots/aws_s3_cross_region_to_same_region_bedrock.txt
+  snapshot_sha256: 486e9700c4e04d66257778ca3cf12107a03bc01b61bfff2c35998449a9c8f402
+  fetched_at: '2026-12-09'
+  excerpt: 'Inter-region Data Transfer OUT from US-West (Oregon) to US-East (N. Virginia) is $0.02 per GB. You pay for all
+    bandwidth into and out of Amazon S3, except for: Data transferred from an Amazon S3 bucket to any AWS service(s) within
+    the same AWS Region as the S3 bucket.'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

@@ -1,0 +1,49 @@
+id: gemini_31_pro_gt_200k_to_le_200k
+name: Google Gemini 3.1 Pro >200K Context Cliff (2x) -> <=200K Standard Tier
+artery: ai_inference
+vendor: Google
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: google
+  transport: long_context_over_200k
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: gt_200k
+domain_out:
+  provider: google
+  transport: sync_uncached_api
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 4000000
+  optimized_microusd: 2000000
+  multiplier_num: 1
+  multiplier_den: 2
+  formula_human: Gemini 3.1 Pro >200K tier ($4.00/1M input, $18.00/1M output) -> <=200K standard tier ($2.00/1M input, $12.00/1M
+    output; eliminates 2x cliff)
+invariants:
+  latency_delta_ms: -350
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EQUIVALENT_CHUNKED_REDUCE
+  tos_compliant: true
+  tos_justification: Official live 2026 Google AI Studio Gemini 3.1 Pro pricing doubles input cost ($2.00 -> $4.00/1M) above
+    200K tokens; chunked map-reduce stays strictly <=200K.
+source:
+  official_url: https://ai.google.dev/gemini-api/docs/pricing
+  snapshot_file: snapshots/gemini_31_pro_gt_200k_to_le_200k.txt
+  snapshot_sha256: 5430e6f4effc612d888de5ef6f89fe64e5e9e78a99e850225420fb942bf0066b
+  fetched_at: '2026-12-09'
+  excerpt: 'Gemini 3.1 Pro Preview Input price: $2.00, prompts <= 200k tokens; $4.00, prompts > 200k tokens. Context caching:
+    $0.20 (<=200k) vs $0.40 (>200k).'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

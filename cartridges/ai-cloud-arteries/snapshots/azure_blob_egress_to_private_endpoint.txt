@@ -1,0 +1,14 @@
+Vendor: Microsoft Azure
+Feature: Azure Bandwidth Internet Egress (Zone 1) vs. Same-Region Private Endpoint / Service Traffic
+Official URL: https://azure.microsoft.com/en-us/pricing/details/bandwidth/
+Verified Retail Prices API: https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27Bandwidth%27%20and%20meterName%20eq%20%27Standard%20Data%20Transfer%20Out%27%20and%20armRegionName%20eq%20%27eastus%27
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Zone 1 - North America & Europe, eastus):
+- Standard Data Transfer Out (0-100 GB/mo): $0.00/GB (Free)
+- Standard Data Transfer Out (100 GB - 10 TB/mo): $0.087 per GB ($87,000 microusd/GB)
+- Data transfer between Azure services located within the same region / same Availability Zone: $0.00 per GB (Free)
+
+Verbatim Excerpt from https://azure.microsoft.com/en-us/pricing/details/bandwidth/:
+"Zone 1 — North America and Europe ... First 100 GB/Month: Free ... $0.087 per GB"
+"Is data transfer between Azure services located within the same region charged? No. For example, an Azure SQL database in the same region will not have any additional data transfer costs."

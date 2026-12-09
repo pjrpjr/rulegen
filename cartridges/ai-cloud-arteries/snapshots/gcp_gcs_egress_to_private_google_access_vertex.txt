@@ -1,0 +1,13 @@
+Vendor: Google Cloud Platform (GCP)
+Feature: Cloud Storage General Network Usage (Internet Egress) vs. Same-Region Private Google Access / Vertex AI
+Official URL: https://cloud.google.com/storage/pricing
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- Cloud Storage General Network Usage (North America / Europe, 0-10 TiB/mo): $0.12 per GiB ($120,000 microusd/GiB)
+- Cloud Storage Data Transfer to Google Cloud services (Compute Engine / Vertex AI) in the same region via Private Google Access: $0.00 per GiB (Free)
+
+Verbatim Excerpt from https://cloud.google.com/storage/pricing:
+"General network usage: $0.12 / 1 gibibyte, per 1 month / account"
+"The following cases of data transfer from a Cloud Storage bucket to within Google Cloud are free:"
+"Data moves from different zones within the same region are considered within the same location."

@@ -1,0 +1,13 @@
+Vendor: Google Cloud Platform (GCP Cross-Artery Coupling)
+Feature: Same-Region Cloud Storage -> Vertex AI Zero-Egress Internal Data Path
+Official URL: https://cloud.google.com/storage/pricing
+Supplemental Official URL: https://cloud.google.com/vertex-ai/generative-ai/pricing
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Coupling Mechanism:
+- Baseline: Serving GCS datasets over public internet to an external inference provider incurs $0.12/GiB ($120,000 microusd/GiB) general network egress.
+- Co-located GCP Same-Region Path: Vertex AI reading directly from a same-region GCS bucket via Google's internal network / Private Google Access incurs $0.00/GiB data transfer, directly unlocking Vertex AI Gemini Context Caching (90% off) and Flex/Batch Prediction (50% off).
+
+Verbatim Excerpt from https://cloud.google.com/storage/pricing:
+"General network usage: $0.12 / 1 gibibyte, per 1 month / account"
+"The following cases of data transfer from a Cloud Storage bucket to within Google Cloud are free."

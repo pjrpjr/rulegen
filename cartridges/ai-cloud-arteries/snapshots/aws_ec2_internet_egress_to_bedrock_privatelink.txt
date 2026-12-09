@@ -1,0 +1,13 @@
+Vendor: Amazon Web Services (AWS)
+Feature: EC2 Internet Egress to External API vs. AWS PrivateLink Interface Endpoint to Amazon Bedrock
+Official URL: https://aws.amazon.com/privatelink/pricing/
+Supplemental Official URL: https://aws.amazon.com/ec2/pricing/on-demand/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (US East N. Virginia):
+- EC2 Data Transfer OUT to Internet (First 10 TB/mo after 100 GB free): $0.09 per GB ($90,000 microusd/GB)
+- AWS PrivateLink Interface Endpoint (bedrock-runtime, First 1 PB/mo): $0.01 per GB ($10,000 microusd/GB)
+
+Verbatim Excerpt from https://aws.amazon.com/privatelink/pricing/:
+"You can use interface endpoints to privately and securely access services like AWS services, internal application services or SaaS services that are running outside your VPC."
+"Data Processed per month in an AWS Region: First 1 PB: $0.01"

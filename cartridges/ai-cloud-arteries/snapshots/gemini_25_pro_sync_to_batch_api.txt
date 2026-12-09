@@ -1,0 +1,14 @@
+Vendor: Google (Gemini API / Vertex AI)
+Feature: Gemini 2.5 Pro Synchronous API vs. Batch / Flex API (50% Off)
+Official URL: https://cloud.google.com/vertex-ai/generative-ai/pricing
+Supplemental Official URL: https://ai.google.dev/gemini-api/docs/pricing
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Gemini 2.5 Pro <=200K, per 1M tokens):
+- Standard Sync: $1.25 / 1M input ($1,250,000 microusd) | $10.00 / 1M output
+- Batch / Flex API (50% off): $0.625 / 1M input ($625,000 microusd) | $5.00 / 1M output
+
+Verbatim Table Excerpt from https://cloud.google.com/model-garden/pricing (Flex/Batch section):
+"Price (/1M tokens) <= 200K input tokens with Flex/Batch:
+Gemini 2.5 Pro | Input (text, image, video, audio): $0.625 (<=200K), $1.25 (>200K)
+Text output (response and reasoning): $5.00 (<=200K), $7.50 (>200K)"

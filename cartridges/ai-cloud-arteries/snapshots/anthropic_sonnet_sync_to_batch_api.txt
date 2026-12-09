@@ -1,0 +1,14 @@
+Vendor: Anthropic
+Feature: Claude Sonnet 4.6 Synchronous Messages API vs. Message Batches API
+Official URL: https://platform.claude.com/docs/en/about-claude/pricing
+Supplemental Official URL: https://platform.claude.com/docs/en/build-with-claude/batch-processing
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Claude Sonnet 4.6, per 1M tokens):
+- Standard Synchronous: $3.00 / MTok input | $15.00 / MTok output
+- Message Batches API (50% off): $1.50 / MTok input ($1,500,000 microusd) | $7.50 / MTok output
+
+Verbatim Excerpt from https://platform.claude.com/docs/en/about-claude/pricing.md:
+"The Batch API allows asynchronous processing of large volumes of requests with a 50 percent discount on both input and output tokens."
+| Model | Batch input | Batch output |
+| Claude Sonnet 4.6 | $1.50 / MTok | $7.50 / MTok |

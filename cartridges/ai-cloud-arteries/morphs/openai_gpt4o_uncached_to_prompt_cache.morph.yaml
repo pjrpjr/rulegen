@@ -1,0 +1,47 @@
+id: openai_gpt4o_uncached_to_prompt_cache
+name: OpenAI GPT-4o Uncached Input -> OpenAI Prompt Caching (50% Off)
+artery: ai_inference
+vendor: OpenAI
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: openai
+  transport: sync_uncached_api
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+domain_out:
+  provider: openai
+  transport: sync_cached_api
+  residency: US
+  cache_state: warm_5m
+  batch_mode: sync
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 2500000
+  optimized_microusd: 1250000
+  multiplier_num: 1
+  multiplier_den: 2
+  formula_human: OpenAI gpt-4o uncached input ($2.50/1M) -> cached input ($1.25/1M; 50% discount, zero write fee)
+invariants:
+  latency_delta_ms: -150
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EQUIVALENT_CACHE_PREFIX
+  tos_compliant: true
+  tos_justification: Official OpenAI Prompt Caching automatically discounts repeated static prompt prefixes (>=1,024 tokens)
+    on gpt-4o by 50%.
+source:
+  official_url: https://developers.openai.com/api/docs/pricing
+  snapshot_file: snapshots/openai_gpt4o_uncached_to_prompt_cache.txt
+  snapshot_sha256: 442f3e9acbda31ea5a1326a6b911b9404e7af64d87b41811889b349cc698585f
+  fetched_at: '2026-12-09'
+  excerpt: '| gpt-4o | $2.50 | $10.00 | $1.25 | (Input / Output / Cached input per 1M tokens)'
+dynamic:
+  is_dynamic: true
+  ttl_seconds: 300
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 50
+  min_reuse_hits: 1

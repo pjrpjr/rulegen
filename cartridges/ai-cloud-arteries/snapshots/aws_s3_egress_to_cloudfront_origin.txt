@@ -1,0 +1,19 @@
+Vendor: Amazon Web Services (AWS)
+Feature: Amazon S3 Internet Egress vs. Amazon CloudFront Origin Fetch (Free Origin Transfer + 1 TB Free Tier)
+Official URL: https://aws.amazon.com/s3/pricing/
+Supplemental Official URL: https://aws.amazon.com/cloudfront/pricing/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- Amazon S3 Data Transfer OUT to Internet (First 10 TB/mo after 100 GB free tier): $0.09 per GB ($90,000 microusd/GB)
+- Data Transfer OUT from Amazon S3 to Amazon CloudFront (origin fetch): $0.00 per GB (Free)
+- Amazon CloudFront Always-Free Tier: 1 TB data transfer out to internet per month ($0.00/GB within free tier; $0.085/GB NA/EU pay-as-you-go above tier)
+
+Verbatim Excerpt from https://aws.amazon.com/s3/pricing/:
+"You pay for all bandwidth into and out of Amazon S3, except for the following:
+- Data transferred out to the internet for the first 100GB per month, aggregated across all AWS Services and Regions
+- Data transferred in from the internet.
+- Data transferred between S3 buckets in the same AWS Region.
+- Data transferred from an Amazon S3 bucket to any AWS service(s) within the same AWS Region as the S3 bucket.
+- Data transferred out to Amazon CloudFront (CloudFront)."
+"The Data Transfer out charge from Amazon S3 in Europe (Ireland) to internet is $0.09 per GB."

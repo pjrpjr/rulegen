@@ -1,0 +1,47 @@
+id: aws_nat_to_dynamodb_gateway_endpoint
+name: AWS NAT Gateway -> DynamoDB VPC Gateway Endpoint
+artery: cloud_egress
+vendor: AWS
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: aws
+  transport: nat_gateway_public
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: aws
+  transport: dynamodb_gateway_vpc_endpoint
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 45000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: AWS NAT Gateway data processing ($0.045/GB) -> DynamoDB Gateway VPC Endpoint ($0.00/GB)
+invariants:
+  latency_delta_ms: -2
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official AWS Gateway VPC Endpoint for DynamoDB documented with zero hourly and zero data processing charge.
+source:
+  official_url: https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html
+  snapshot_file: snapshots/aws_nat_to_dynamodb_gateway_endpoint.txt
+  snapshot_sha256: 769f6da17e02b803f8fc19610af73f29031cae3761ab106f2539bb6ded7b0e62
+  fetched_at: '2026-12-09'
+  excerpt: Gateway VPC endpoints provide reliable connectivity to Amazon S3 and DynamoDB without requiring an internet gateway
+    or a NAT device for your VPC. There is no additional charge for using gateway endpoints.
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

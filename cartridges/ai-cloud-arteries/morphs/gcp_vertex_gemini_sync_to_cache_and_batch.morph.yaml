@@ -1,0 +1,49 @@
+id: gcp_vertex_gemini_sync_to_cache_and_batch
+name: GCP Vertex AI Gemini 2.5 Pro Sync -> Vertex AI Flex/Batch Prediction (50% Off)
+artery: ai_inference
+vendor: GCP
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: gcp
+  transport: vertex_sync_uncached
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+domain_out:
+  provider: gcp
+  transport: vertex_batch_prediction_gcs
+  residency: US
+  cache_state: cold
+  batch_mode: async_24h
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 1250000
+  optimized_microusd: 625000
+  multiplier_num: 1
+  multiplier_den: 2
+  formula_human: GCP Vertex AI Gemini 2.5 Pro Standard ($1.25/1M input, $10.00/1M output) -> Vertex AI Flex/Batch Prediction
+    ($0.625/1M input, $5.00/1M output; 50% off, reads same-region GCS at $0 egress)
+invariants:
+  latency_delta_ms: 1800000
+  max_added_latency_ms: 86400000
+  residency_preserved: true
+  semantic_class: EQUIVALENT_ASYNC_BATCH
+  tos_compliant: true
+  tos_justification: Official Google Cloud Vertex AI Flex/Batch Prediction reduces Gemini 2.5 Pro & Flash token costs by 50%
+    while reading directly from same-region Cloud Storage buckets at $0 egress.
+source:
+  official_url: https://cloud.google.com/vertex-ai/generative-ai/pricing
+  snapshot_file: snapshots/gcp_vertex_gemini_sync_to_cache_and_batch.txt
+  snapshot_sha256: 90226b79524e3730b432acb693dbb73cad980e2e02392e6d0f0c9b17d13fec6f
+  fetched_at: '2026-12-09'
+  excerpt: 'Vertex AI Gemini 2.5 Pro Flex/Batch: <= 200K input $0.625/1M (50% off $1.25), output $5.00/1M (50% off $10.00).
+    Gemini 2.5 Flash Flex/Batch: $0.15/1M input (50% off $0.30).'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

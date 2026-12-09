@@ -1,0 +1,49 @@
+id: wasabi_s3_egress_to_bandwidth_alliance
+name: Hyperscaler S3 Egress -> Wasabi Zero-Egress + Cloudflare Bandwidth Alliance
+artery: cloud_egress
+vendor: Wasabi
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: aws
+  transport: s3_internet_egress
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: wasabi
+  transport: wasabi_bandwidth_alliance_zero_egress
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 90000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: Hyperscaler S3 Internet Egress ($0.09/GB) -> Wasabi Hot Cloud Storage + Bandwidth Alliance ($0.00/GB egress
+    & API fees)
+invariants:
+  latency_delta_ms: 0
+  max_added_latency_ms: 20
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official Wasabi Hot Cloud Storage pricing states zero charges for egress or API requests (subject to
+    standard fair-use active storage policy) and partners with Cloudflare Bandwidth Alliance.
+source:
+  official_url: https://wasabi.com/pricing
+  snapshot_file: snapshots/wasabi_s3_egress_to_bandwidth_alliance.txt
+  snapshot_sha256: 094743cd8ff150c8cb5ceee2d8dd4e38fb3b2dd2e7a32cdbd26a2ab2cb0e9d79
+  fetched_at: '2026-12-09'
+  excerpt: No fees for egress or API requests. No charge for egress or API requests. With Wasabi, you pay just one low rate
+    for capacity only (starting at $7.99 per TB/month).
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

@@ -1,0 +1,14 @@
+Vendor: Google (Gemini API / Vertex AI)
+Feature: Gemini 2.5 Pro Standard Input vs. Context Caching (<=200K Tier)
+Official URL: https://cloud.google.com/vertex-ai/generative-ai/pricing
+Supplemental Official URL: https://ai.google.dev/gemini-api/docs/pricing
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Gemini 2.5 Pro, per 1M tokens):
+- Standard Input (<= 200K tokens): $1.25 / 1M tokens ($1,250,000 microusd)
+- Cached Input (<= 200K tokens): $0.125 / 1M tokens ($125,000 microusd; exact 90% discount)
+- Standard Input (> 200K tokens): $2.50 / 1M tokens | Cached Input (> 200K): $0.25 / 1M tokens
+- Standard Output (<= 200K tokens): $10.00 / 1M tokens
+
+Verbatim Table Excerpt from https://cloud.google.com/model-garden/pricing (Vertex AI Gemini 2.5):
+"Gemini 2.5 Pro | Input (text, image, video, audio) | <= 200K: $1.25 | > 200K: $2.50 | <= 200K cached: $0.125 | > 200K cached: $0.25"

@@ -1,0 +1,50 @@
+id: gcp_gcs_egress_to_private_google_access_vertex
+name: GCP Cloud Storage Internet Egress -> Private Google Access / Same-Region Vertex AI
+artery: cloud_egress
+vendor: GCP
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: gcp
+  transport: gcs_internet_egress
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: gcp
+  transport: gcs_same_region_private_google_access
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 120000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: GCP Cloud Storage General Network Usage NA/EU ($0.12/GiB) -> Same-Region Private Google Access / Vertex AI
+    ($0.00/GiB)
+invariants:
+  latency_delta_ms: -12
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official Google Cloud Storage pricing explicitly makes data transfer from a Cloud Storage bucket to Google
+    Cloud services within the same region/location free.
+source:
+  official_url: https://cloud.google.com/storage/pricing
+  snapshot_file: snapshots/gcp_gcs_egress_to_private_google_access_vertex.txt
+  snapshot_sha256: 322c3051d5ed4f2f1264c07a865f081844679a7b624b3833c6bddff78856542b
+  fetched_at: '2026-12-09'
+  excerpt: 'General network usage: $0.12 / 1 gibibyte, per 1 month / account. The following cases of data transfer from a
+    Cloud Storage bucket to within Google Cloud are free: Data moves from different zones within the same region are considered
+    within the same location.'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

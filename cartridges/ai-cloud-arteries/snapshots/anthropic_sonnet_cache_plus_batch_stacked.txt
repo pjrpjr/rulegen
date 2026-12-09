@@ -1,0 +1,19 @@
+Vendor: Anthropic
+Feature: Stacked Prompt Caching (1h TTL) + Message Batches API (50% x 90% = 95% Effective Cached Input Discount)
+Official URL: https://platform.claude.com/docs/en/build-with-claude/batch-processing
+Supplemental Official URL: https://platform.claude.com/docs/en/about-claude/pricing
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Claude Sonnet 4.6, per 1M tokens):
+- Base Sync Input: $3.00 / MTok
+- Batch API Uncached Input (50% off): $1.50 / MTok ($1,500,000 microusd)
+- Batch API + 1h Prompt Cache Write (0.5 x 2.0 x $3.00): $3.00 / MTok
+- Batch API + Prompt Cache Read Hit (0.5 x 0.1 x $3.00): $0.15 / MTok ($150,000 microusd; 90% off Batch, 95% off Sync Base!)
+
+Verbatim Excerpt from https://platform.claude.com/docs/en/about-claude/pricing.md:
+"These multipliers stack with other pricing modifiers, including the Batch API discount and data residency."
+
+Verbatim Excerpt from https://platform.claude.com/docs/en/build-with-claude/batch-processing.md:
+"Because batches can take longer than 5 minutes to process, consider using the 1-hour cache duration."
+"The Message Batches API supports prompt caching, allowing you to potentially reduce costs and processing time for batch requests. The pricing discounts from prompt caching stack..."
+"The Message Batches API offers a 50 percent discount on all usage compared to standard API prices."

@@ -1,0 +1,15 @@
+Vendor: Google Cloud Platform (GCP)
+Feature: Cloud Storage Direct Internet Egress vs. Cloud CDN Cache Fill (NA/EU)
+Official URL: https://cloud.google.com/cdn/pricing
+Supplemental Official URL: https://cloud.google.com/storage/pricing
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- Cloud Storage Direct Internet Egress (NA/EU): $0.12 per GiB ($120,000 microusd/GiB)
+- Cloud CDN Cache Fill (within North America or Europe): $0.01 per GiB ($10,000 microusd/GiB)
+- Cloud CDN Cache Fill (APAC / other intra-region): $0.02 per GiB; Inter-region: $0.04 per GiB
+
+Verbatim Excerpt from https://cloud.google.com/cdn/pricing:
+"Cache data transfer out and cache fill are calculated in gibibytes (GiB)."
+"Cache fill: $0.01-$0.04 per GiB"
+"Cache fill and cache data transfer out charges apply to cacheable content."

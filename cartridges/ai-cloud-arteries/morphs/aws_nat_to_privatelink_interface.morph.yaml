@@ -1,0 +1,49 @@
+id: aws_nat_to_privatelink_interface
+name: AWS NAT Gateway -> AWS PrivateLink Interface Endpoint
+artery: cloud_egress
+vendor: AWS
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: aws
+  transport: nat_gateway_public
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: aws
+  transport: privatelink_interface_endpoint
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 45000
+  optimized_microusd: 10000
+  multiplier_num: 2
+  multiplier_den: 9
+  formula_human: AWS NAT Gateway data processing ($0.045/GB) -> AWS PrivateLink Interface Endpoint ($0.01/GB first 1 PB/mo;
+    77.78% reduction)
+invariants:
+  latency_delta_ms: -1
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official AWS PrivateLink Interface Endpoint pricing charges $0.01/GB for the first 1 PB/month in a region
+    versus $0.045/GB for NAT Gateway data processing.
+source:
+  official_url: https://aws.amazon.com/privatelink/pricing/
+  snapshot_file: snapshots/aws_nat_to_privatelink_interface.txt
+  snapshot_sha256: 4b4c8ed0b5de562e5ff77a71a369337aec7b28d473c069a6780049055f17df07
+  fetched_at: '2026-12-09'
+  excerpt: 'Below pricing tiers apply on the total data processed by all Interface Endpoints in an AWS Region: First 1 PB:
+    $0.01 per GB.'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

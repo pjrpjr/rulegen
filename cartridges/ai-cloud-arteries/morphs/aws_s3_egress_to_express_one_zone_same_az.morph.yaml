@@ -1,0 +1,48 @@
+id: aws_s3_egress_to_express_one_zone_same_az
+name: AWS S3 Standard Internet Egress -> S3 Express One Zone Same-AZ Compute
+artery: cloud_egress
+vendor: AWS
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: aws
+  transport: s3_internet_egress
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+domain_out:
+  provider: aws
+  transport: s3_express_one_zone_same_az
+  residency: US
+  cache_state: na
+  batch_mode: na
+  context_tier: any
+cost:
+  unit: per_gb
+  baseline_microusd: 90000
+  optimized_microusd: 0
+  multiplier_num: 0
+  multiplier_den: 1
+  formula_human: AWS S3 Standard Internet Egress ($0.09/GB) -> S3 Express One Zone co-located Same-AZ compute ($0.00/GB egress)
+invariants:
+  latency_delta_ms: -25
+  max_added_latency_ms: 0
+  residency_preserved: true
+  semantic_class: EXACT_BITWISE
+  tos_compliant: true
+  tos_justification: Official Amazon S3 Express One Zone allows co-locating directory buckets in the exact same Availability
+    Zone as EC2/EKS compute for zero egress and single-digit millisecond access.
+source:
+  official_url: https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone.html
+  snapshot_file: snapshots/aws_s3_egress_to_express_one_zone_same_az.txt
+  snapshot_sha256: d11fbfeca621198267df51b2b70c8773e792c8199399735c286f13c97925ee99
+  fetched_at: '2026-12-09'
+  excerpt: storage class where you can select a single Availability Zone with the option to co-locate your object storage
+    with your compute resources ... purpose-built to deliver consistent, single-digit millisecond data access.
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

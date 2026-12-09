@@ -1,0 +1,13 @@
+Vendor: Backblaze + Cloudflare Bandwidth Alliance
+Feature: Backblaze B2 Overage Egress vs. Cloudflare Bandwidth Alliance Free Egress
+Official URL: https://www.backblaze.com/cloud-storage/pricing
+Supplemental Official URL: https://www.cloudflare.com/bandwidth-alliance/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- Backblaze B2 Direct Internet Egress Overage (above 3x monthly average storage): $0.01 per GB ($10,000 microusd/GB)
+- Backblaze B2 Egress via Cloudflare Bandwidth Alliance Partner CDN: $0.00 per GB (Free)
+
+Verbatim Excerpt from https://www.backblaze.com/cloud-storage/pricing:
+"*Up to 3x of average monthly data stored, then $0.01/GB for additional egress"
+"Egress above 3x monthly average storage is also free through many CDN and compute partners; otherwise, overage is billed at $0.01 per GB."

@@ -1,0 +1,49 @@
+id: gemini_25_pro_sync_to_batch_api
+name: Google Gemini 2.5 Pro Sync -> Gemini Batch API (50% Off)
+artery: ai_inference
+vendor: Google
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: google
+  transport: sync_uncached_api
+  residency: US
+  cache_state: cold
+  batch_mode: sync
+  context_tier: le_200k
+domain_out:
+  provider: google
+  transport: batch_async_api
+  residency: US
+  cache_state: cold
+  batch_mode: async_24h
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 1250000
+  optimized_microusd: 625000
+  multiplier_num: 1
+  multiplier_den: 2
+  formula_human: Gemini 2.5 Pro Sync <=200K ($1.25/1M input, $10.00/1M output) -> Batch/Flex API ($0.625/1M input, $5.00/1M
+    output; 50% off)
+invariants:
+  latency_delta_ms: 1800000
+  max_added_latency_ms: 86400000
+  residency_preserved: true
+  semantic_class: EQUIVALENT_ASYNC_BATCH
+  tos_compliant: true
+  tos_justification: Official Google Gemini Batch API / Vertex AI Flex-Batch discounts both input and output token rates by
+    exactly 50% for asynchronous jobs.
+source:
+  official_url: https://cloud.google.com/vertex-ai/generative-ai/pricing
+  snapshot_file: snapshots/gemini_25_pro_sync_to_batch_api.txt
+  snapshot_sha256: 696122ba7c3076086883ac6ffcd321aa77d941b216820ed09445b715d9b6b43b
+  fetched_at: '2026-12-09'
+  excerpt: 'Gemini 2.5 Pro with Flex/Batch: <= 200K input $0.625 / 1M (vs $1.25 Standard); Text output $5.00 / 1M (vs $10.00
+    Standard).'
+dynamic:
+  is_dynamic: false
+  ttl_seconds: 0
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 0
+  min_reuse_hits: 1

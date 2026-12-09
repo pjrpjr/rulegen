@@ -1,0 +1,14 @@
+Vendor: Amazon Web Services (Amazon Bedrock)
+Feature: Amazon Bedrock Prompt Caching for Claude Opus 4.6
+Official URL: https://aws.amazon.com/bedrock/pricing/
+Supplemental Official URL: https://platform.claude.com/docs/en/about-claude/pricing
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Claude Opus 4.6 on Bedrock, per 1M tokens):
+- On-Demand Input: $5.00 / 1M ($5,000,000 microusd)
+- 5m Cache Write (1.25x): $6.25 / 1M
+- Cache Read (0.1x): $0.50 / 1M ($500,000 microusd; 90% discount)
+- On-Demand Output: $25.00 / 1M
+
+Verbatim Excerpt from https://aws.amazon.com/bedrock/pricing/:
+"Anthropic models: Price per 1M input tokens | Price per 1M output tokens | ... | Price per 1M input tokens (5m cache write) | Price per 1M input tokens (1h cache write) | Price per 1M input tokens (cache read) ... Claude Opus 4.6"

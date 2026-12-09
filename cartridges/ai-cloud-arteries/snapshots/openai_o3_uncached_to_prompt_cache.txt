@@ -1,0 +1,14 @@
+Vendor: OpenAI
+Feature: o3 Reasoning Model Standard Input vs. Prompt Caching (Cached Input)
+Official URL: https://developers.openai.com/api/docs/pricing
+Live Markdown Source: https://developers.openai.com/api/docs/pricing.md
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (per 1M tokens, Standard tier):
+- o3 Standard Input: $2.00 / 1M tokens ($2,000,000 microusd)
+- o3 Cached Input: $0.50 / 1M tokens ($500,000 microusd, exact 75% discount)
+- o3 Output: $8.00 / 1M tokens
+
+Verbatim Table Row from https://developers.openai.com/api/docs/pricing.md:
+| Model | Input | Output | Cached input |
+| o3 | $2.00 | $8.00 | $0.50 |

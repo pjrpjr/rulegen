@@ -1,0 +1,15 @@
+Vendor: Wasabi Technologies + Cloudflare Bandwidth Alliance
+Feature: S3-Compatible Hot Cloud Storage Zero Egress
+Official URL: https://wasabi.com/pricing
+Supplemental Official URL: https://www.cloudflare.com/bandwidth-alliance/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- Baseline Hyperscaler S3 Internet Egress: $0.09 per GB ($90,000 microusd/GB)
+- Wasabi Hot Cloud Storage Egress Fee: $0.00 per GB (Free; pay for capacity starting at $7.99/TB-month)
+
+Verbatim Excerpt from https://wasabi.com/pricing:
+"No fees for egress or API requests"
+"Starting at $7.99 TB/month"
+"No charge for egress or API requests"
+"With Wasabi, you pay just one low rate for capacity only."

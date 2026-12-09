@@ -1,0 +1,16 @@
+Vendor: Anthropic
+Feature: Claude Sonnet 4.6 Prompt Caching (1-Hour Extended TTL)
+Official URL: https://platform.claude.com/docs/en/about-claude/pricing
+Live Markdown Source: https://platform.claude.com/docs/en/about-claude/pricing.md
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines (Claude Sonnet 4.6, per 1M tokens):
+- Base input tokens: $3.00 / MTok ($3,000,000 microusd)
+- 1-hour cache write (2x): $6.00 / MTok ($6,000,000 microusd; +100% write overhead)
+- Cache hits and refreshes (0.1x): $0.30 / MTok ($300,000 microusd; 90% discount)
+- Break-even: after 2 cache reads within 1-hour TTL window
+
+Verbatim Excerpt from https://platform.claude.com/docs/en/about-claude/pricing.md:
+| 1-hour cache write | 2x base input price | Cache valid for 1 hour |
+| Cache read (hit) | 0.1x base input price on most models | Same duration as the preceding write |
+"1-hour duration (2x write): after two cache reads"

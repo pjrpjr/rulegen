@@ -1,0 +1,18 @@
+Vendor: Oracle Cloud Infrastructure (OCI) + Cloudflare Bandwidth Alliance
+Feature: OCI Outbound Data Transfer (Over 10 TB NA/EU) vs. Cloudflare Bandwidth Alliance Waived Egress
+Official URL: https://www.cloudflare.com/bandwidth-alliance/
+Supplemental Official URL: https://www.oracle.com/cloud/price-list/#pricing-networking
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- Oracle OCI Outbound Data Transfer (North America, Europe, UK - First 10 TB/Month): Free ($0.00/GB)
+- Oracle OCI Outbound Data Transfer (North America, Europe, UK - Over 10 TB/Month): $0.0085 per GB ($8,500 microusd/GB)
+- Oracle OCI -> Cloudflare Bandwidth Alliance Mutual Customer Egress: $0.00 per GB (Waived)
+
+Verbatim Excerpt from https://www.cloudflare.com/bandwidth-alliance/:
+"Cloudflare and Oracle join forces to help eliminate data transfer fees and ease path to multi-cloud"
+"Learn how Cloudflare and Oracle joined forces to waive bandwidth fees for mutual customers."
+
+Verbatim Excerpt from https://www.oracle.com/cloud/price-list/#pricing-networking:
+"Outbound Data Transfer - Originating in North America, Europe, and UK - First 10 TB / Month: Free"
+"Outbound Data Transfer - Originating in North America, Europe, and UK - Over 10 TB / Month: Gigabyte outbound data transfer per month ($0.0085/GB)"

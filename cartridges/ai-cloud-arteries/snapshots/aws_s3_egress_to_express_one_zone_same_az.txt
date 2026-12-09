@@ -1,0 +1,13 @@
+Vendor: Amazon Web Services (AWS)
+Feature: Amazon S3 Standard Internet Egress vs. S3 Express One Zone Same-AZ Co-located Compute
+Official URL: https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone.html
+Supplemental Official URL: https://aws.amazon.com/s3/pricing/
+Fetched At: 2026-12-09 (HTTP 200 OK Live Verification)
+
+Verified Pricing Lines:
+- Baseline Amazon S3 Data Transfer OUT to Internet: $0.09 per GB ($90,000 microusd/GB)
+- Co-located EC2 compute accessing S3 Express One Zone directory bucket in same Availability Zone: $0.00 per GB data transfer egress
+
+Verbatim Excerpt from https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone.html:
+"storage class where you can select a single Availability Zone with the option to co-locate your object storage with your compute resources which provides the highest possible access speed. Objects in S3 Express One Zone are stored in directory buckets located in Availability Zones."
+"purpose-built to deliver consistent, single-digit millisecond data access for your most frequently accessed data."

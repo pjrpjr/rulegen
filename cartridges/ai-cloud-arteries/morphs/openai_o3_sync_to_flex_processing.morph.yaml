@@ -1,0 +1,48 @@
+id: openai_o3_sync_to_flex_processing
+name: OpenAI o3 Standard Sync -> OpenAI Flex Processing (50% Off)
+artery: ai_inference
+vendor: OpenAI
+version: 1.0.0
+author_id: rulegen-core
+domain_in:
+  provider: openai
+  transport: sync_cached_api
+  residency: US
+  cache_state: warm_5m
+  batch_mode: sync
+  context_tier: le_200k
+domain_out:
+  provider: openai
+  transport: flex_processing_api
+  residency: US
+  cache_state: warm_5m
+  batch_mode: async_24h
+  context_tier: le_200k
+cost:
+  unit: per_1m_input_tokens
+  baseline_microusd: 500000
+  optimized_microusd: 250000
+  multiplier_num: 1
+  multiplier_den: 2
+  formula_human: OpenAI o3 Standard ($2.00 input / $0.50 cached / $8.00 output) -> Flex Processing ($1.00 input / $0.25 cached
+    / $4.00 output; 50% off stacking with cache)
+invariants:
+  latency_delta_ms: 15000
+  max_added_latency_ms: 60000
+  residency_preserved: true
+  semantic_class: EQUIVALENT_ASYNC_BATCH
+  tos_compliant: true
+  tos_justification: 'Official OpenAI Flex Processing (`service_tier: flex`) provides a 50% cost reduction on o3 input ($1.00),
+    cached input ($0.25), and output ($4.00) in exchange for variable latency.'
+source:
+  official_url: https://developers.openai.com/api/docs/pricing
+  snapshot_file: snapshots/openai_o3_sync_to_flex_processing.txt
+  snapshot_sha256: b3c78b063915af117aba33b91415a74263074e9c53ee7af9715e70892298ba79
+  fetched_at: '2026-12-09'
+  excerpt: 'Flex pricing data: | o3 | $1.00 | $4.00 | $0.25 | (Input / Output / Cached input per 1M tokens — 50% off Standard).'
+dynamic:
+  is_dynamic: true
+  ttl_seconds: 300
+  cache_write_overhead_pct: 0
+  cache_read_discount_pct: 50
+  min_reuse_hits: 1
