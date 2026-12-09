@@ -275,7 +275,7 @@ def _cmd_certify(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rulegen",
-        description="RuleGen: Zero-gate Lean 4 formal compiler for legal AI & cloud cost morphisms.",
+        description="RuleGen: Zero-gate Lean 4 FinOps compiler for ToS-compliant cloud egress & LLM cost morphisms.",
     )
     parser.add_argument("--version", action="version", version=f"rulegen {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)

@@ -7,7 +7,7 @@ Before posting, replace `<GITHUB_URL>` with the live repository URL (default `ht
 
 ## 1. Show HN
 
-**Title:** `Show HN: RuleGen – Lean 4 formal compiler for legal AI & cloud cost morphisms (0 sorryAx)`
+**Title:** `Show HN: RuleGen – Pure Lean 4 FinOps compiler for ToS-compliant cloud egress & LLM cost rules (0 sorryAx)`
 
 **URL:** `<GITHUB_URL>`
 

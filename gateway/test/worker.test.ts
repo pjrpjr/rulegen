@@ -937,4 +937,92 @@ describe("RuleGen Cloudflare Worker + Creem Bilateral Issuance Gateway", () => {
       expect(badMethodRes.status).toBe(405);
     });
   });
+
+  describe("Zero-Install Edge GitHub Repo Scanner (POST /v1/scan-github)", () => {
+    it("rejects malformed repo slugs and scans mocked public repo files accurately", async () => {
+      const badRes = await worker.fetch(
+        new Request("https://api.rulegen.dev/v1/scan-github", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ repo: "http://169.254.169.254/latest/meta-data" }),
+        }),
+        env,
+        dummyExecutionContext,
+      );
+      expect(badRes.status).toBe(400);
+
+      const origFetch = globalThis.fetch;
+      globalThis.fetch = (async (input: RequestInfo | URL) => {
+        const u = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+        if (u === "https://api.github.com/repos/acme/ai-stack") {
+          return new Response(
+            JSON.stringify({
+              full_name: "acme/ai-stack",
+              default_branch: "main",
+              stargazers_count: 1337,
+              html_url: "https://github.com/acme/ai-stack",
+              language: "Python",
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        if (u.startsWith("https://api.github.com/repos/acme/ai-stack/git/trees/main")) {
+          return new Response(
+            JSON.stringify({
+              tree: [
+                { path: "infra/network.tf", type: "blob", size: 220 },
+                { path: "src/llm_client.py", type: "blob", size: 320 },
+                { path: "README.md", type: "blob", size: 100 },
+              ],
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        if (u.endsWith("/infra/network.tf")) {
+          return new Response('resource "aws_nat_gateway" "main" {}\n', { status: 200 });
+        }
+        if (u.endsWith("/src/llm_client.py")) {
+          return new Response(
+            'client = Anthropic()\nsystem_prompt = f"Now: {datetime.now()}"\nmax_ctx = 250_000\n',
+            { status: 200 },
+          );
+        }
+        return new Response("not found", { status: 404 });
+      }) as typeof fetch;
+
+      try {
+        const scanRes = await worker.fetch(
+          new Request("https://api.rulegen.dev/v1/scan-github", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ repo: "https://github.com/acme/ai-stack" }),
+          }),
+          env,
+          dummyExecutionContext,
+        );
+        expect(scanRes.status).toBe(200);
+        const body = (await scanRes.json()) as {
+          repo: string;
+          files_inspected: number;
+          findings_count: number;
+          alper_glue_needed: boolean;
+          matched_morphs: string[];
+          findings: Array<{ pattern_id: string }>;
+          share_url: string;
+        };
+        expect(body.repo).toBe("acme/ai-stack");
+        expect(body.files_inspected).toBe(2);
+        expect(body.findings_count).toBeGreaterThanOrEqual(4);
+        expect(body.alper_glue_needed).toBe(true);
+        const pids = new Set(body.findings.map((f) => f.pattern_id));
+        expect(pids.has("aws_nat_gateway_egress")).toBe(true);
+        expect(pids.has("anthropic_missing_prompt_cache")).toBe(true);
+        expect(pids.has("long_context_200k_cliff_risk")).toBe(true);
+        expect(pids.has("volatile_prefix_cache_buster")).toBe(true);
+        expect(body.share_url).toBe("https://rulegen.fastmesh.dev/?repo=acme%2Fai-stack");
+      } finally {
+        globalThis.fetch = origFetch;
+      }
+    });
+  });
 });

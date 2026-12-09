@@ -5,8 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rulegen"
 version = "0.1.0"
-description = "Zero-gate Lean 4 formal compiler, scanner, cartridge verifier, and Alper missing-morphism interpolator for legal AI & cloud cost optimization."
-readme = "ARCHITECTURE.md"
+description = "Zero-gate Lean 4 FinOps compiler, scanner, cartridge verifier, and Alper missing-morphism interpolator for ToS-compliant cloud egress & LLM cost optimization."
+readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
 authors = [{ name = "RuleGen Contributors" }]
@@ -23,6 +23,11 @@ classifiers = [
 dependencies = [
   "pyyaml>=6.0",
 ]
+
+[project.urls]
+Homepage = "https://rulegen.fastmesh.dev"
+Repository = "https://github.com/pjrpjr/rulegen"
+Issues = "https://github.com/pjrpjr/rulegen/issues"
 
 [project.optional-dependencies]
 dev = [

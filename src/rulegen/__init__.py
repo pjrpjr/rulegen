@@ -1,4 +1,4 @@
-"""RuleGen: Zero-gate Lean 4 formal compiler for legal AI & cloud cost morphisms."""
+"""RuleGen: Zero-gate Lean 4 FinOps compiler for ToS-compliant cloud egress & LLM cost morphisms."""
 
 from .schema import (
     CartridgeManifest,

@@ -932,6 +932,399 @@ async function handleVerifyCartridgeManifest(
 const CREEM_PRO_CHECKOUT_URL =
   "https://www.creem.io/product/prod_5R4OWZMZg3fD4bsy7A7hBW";
 
+interface EdgeScanPattern {
+  pattern_id: string;
+  regex: RegExp;
+  artery: "cloud_egress" | "ai_inference" | "cross_artery_glue";
+  vendor: string;
+  severity: "critical" | "high" | "medium";
+  recommended_morphs: string[];
+  message: string;
+  suppressIfFileHas?: RegExp;
+}
+
+const EDGE_SCAN_PATTERNS: EdgeScanPattern[] = [
+  {
+    pattern_id: "aws_nat_gateway_egress",
+    regex: /\b(?:aws_nat_gateway|AWS::EC2::NatGateway|nat_gateway_id|create_nat_gateway)\b/,
+    artery: "cloud_egress",
+    vendor: "AWS",
+    severity: "high",
+    recommended_morphs: ["aws_nat_to_s3_gateway_endpoint", "aws_nat_to_dynamodb_gateway_endpoint"],
+    message: "AWS NAT Gateway charges $0.045/GB; route S3/DynamoDB via $0.00/GB VPC Gateway Endpoints.",
+  },
+  {
+    pattern_id: "aws_s3_internet_egress",
+    regex: /(?:s3[.-][a-z0-9-]+\.amazonaws\.com|s3\.amazonaws\.com|boto3\.client\(\s*['"]s3['"]|new\s+S3Client\()/,
+    artery: "cloud_egress",
+    vendor: "AWS",
+    severity: "high",
+    recommended_morphs: ["aws_nat_to_s3_gateway_endpoint", "aws_s3_internet_to_cloudflare_r2", "aws_s3_to_cloudfront"],
+    message: "AWS S3 egress detected ($0.09/GB internet / $0.045/GB NAT); eligible for VPC Gateway Endpoint, CloudFront, or R2 ($0/GB).",
+  },
+  {
+    pattern_id: "aws_cross_az_transfer",
+    regex: /\b(?:multi_az\s*=\s*true|availability_zones\s*=|cross_az|inter_az_transfer)\b/i,
+    artery: "cloud_egress",
+    vendor: "AWS",
+    severity: "medium",
+    recommended_morphs: ["aws_cross_az_to_same_az_colocation"],
+    message: "Cross-AZ transfer pattern ($0.02/GB round-trip); evaluate same-AZ compute co-location ($0/GB).",
+  },
+  {
+    pattern_id: "gcp_gcs_egress",
+    regex: /(?:storage\.googleapis\.com|google\.cloud\.storage|google_storage_bucket)/,
+    artery: "cloud_egress",
+    vendor: "GCP",
+    severity: "high",
+    recommended_morphs: ["gcp_gcs_to_private_google_access", "gcp_gcs_to_cloudflare_r2"],
+    message: "GCP Cloud Storage egress ($0.12/GB NA/EU); eligible for Private Google Access or R2 zero-egress.",
+  },
+  {
+    pattern_id: "azure_blob_egress",
+    regex: /(?:\.blob\.core\.windows\.net|BlobServiceClient|azurerm_storage_account)/,
+    artery: "cloud_egress",
+    vendor: "Azure",
+    severity: "high",
+    recommended_morphs: ["azure_blob_to_private_endpoint", "azure_blob_to_cloudflare_r2"],
+    message: "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress.",
+  },
+  {
+    pattern_id: "openai_uncached_sync_inference",
+    regex: /(?:\b(?:Async)?OpenAI\s*\(|chat\.completions\.create\s*\(|responses\.create\s*\()/,
+    artery: "ai_inference",
+    vendor: "OpenAI",
+    severity: "high",
+    recommended_morphs: ["openai_prompt_caching_75pct", "openai_batch_api_50pct"],
+    message: "OpenAI sync inference detected; verify canonical prefix caching (50%-75% off) and Batch API (50% off).",
+    suppressIfFileHas: /\bbatches\.create\b/,
+  },
+  {
+    pattern_id: "anthropic_missing_prompt_cache",
+    regex: /(?:\b(?:Async)?Anthropic\s*\(|messages\.create\s*\()/,
+    artery: "ai_inference",
+    vendor: "Anthropic",
+    severity: "high",
+    recommended_morphs: ["anthropic_sonnet_prompt_caching_5m", "anthropic_message_batches_50pct"],
+    message: "Anthropic Claude call without cache_control ephemeral breakpoints (misses 90% cached-read discount) or Message Batches (50% off).",
+    suppressIfFileHas: /cache_control/,
+  },
+  {
+    pattern_id: "gemini_missing_context_cache",
+    regex: /(?:\bGenerativeModel\s*\(|genai\.Client\s*\(|vertexai\.init\s*\(|\.generate_content\s*\()/,
+    artery: "ai_inference",
+    vendor: "Google",
+    severity: "high",
+    recommended_morphs: ["gemini_context_caching_75pct", "gemini_batch_api_50pct"],
+    message: "Gemini / Vertex AI call without CachedContent or Batch API (misses 75% cache + 50% batch discounts).",
+    suppressIfFileHas: /(?:CachedContent|cached_content)/,
+  },
+  {
+    pattern_id: "aws_bedrock_uncached_inference",
+    regex: /(?:bedrock-runtime|invoke_model\s*\(|\.converse\s*\()/,
+    artery: "ai_inference",
+    vendor: "AWS Bedrock",
+    severity: "high",
+    recommended_morphs: ["aws_bedrock_prompt_caching", "aws_bedrock_batch_inference", "aws_ec2_to_bedrock_privatelink"],
+    message: "AWS Bedrock runtime call detected; enable Bedrock Prompt Caching, Batch Inference, and VPC PrivateLink.",
+  },
+  {
+    pattern_id: "long_context_200k_cliff_risk",
+    regex: /(?:200_?000|250_?000|300_?000|500_?000|1_?000_?000|long_context|context_window\s*[>=]\s*200)/i,
+    artery: "cross_artery_glue",
+    vendor: "Multi-Vendor",
+    severity: "critical",
+    recommended_morphs: ["alper_context_cliff_prefix_glue"],
+    message: "Potential >200K long-context 2x pricing cliff; Alper <95-line sub-200K lossless chunking glue eliminates 2x surcharge.",
+  },
+];
+
+const EDGE_VOLATILE_RE =
+  /(?:datetime\.(?:now|utcnow)\s*\(|time\.time\s*\(|uuid\.uuid4\s*\(|Date\.now\s*\(|new\s+Date\s*\(|crypto\.randomUUID\s*\()/;
+const EDGE_PROMPT_CTX_RE =
+  /(?:system_?prompt|system\s*[:=]|role["']?\s*[:=]\s*["']system|instructions?\s*[:=])/i;
+
+function parseGitHubRepoSlug(raw: string): { owner: string; repo: string } | null {
+  let cleaned = raw.trim();
+  if (!cleaned) return null;
+  cleaned = cleaned.replace(/^https?:\/\/(?:www\.)?github\.com\//i, "");
+  cleaned = cleaned.replace(/\.git$/i, "").replace(/\/+$/, "");
+  const parts = cleaned.split("/").filter(Boolean);
+  if (parts.length < 2) return null;
+  const owner = parts[0] ?? "";
+  const repo = parts[1] ?? "";
+  if (
+    !/^[A-Za-z0-9_.-]{1,100}$/.test(owner) ||
+    !/^[A-Za-z0-9_.-]{1,100}$/.test(repo) ||
+    owner === "." ||
+    owner === ".." ||
+    repo === "." ||
+    repo === ".."
+  ) {
+    return null;
+  }
+  return { owner, repo };
+}
+
+function scoreRepoFilePath(filePath: string): number {
+  const lower = filePath.toLowerCase();
+  if (
+    lower.includes("node_modules/") ||
+    lower.includes("vendor/") ||
+    lower.includes(".min.") ||
+    lower.endsWith(".lock") ||
+    lower.endsWith(".map")
+  ) {
+    return -100;
+  }
+  const extOk =
+    /\.(?:tf|hcl|py|ts|tsx|js|jsx|yaml|yml)$/.test(lower) ||
+    /(?:^|\/)(?:dockerfile|docker-compose\.ya?ml)$/.test(lower);
+  if (!extOk) return -100;
+
+  let score = 10;
+  if (/\.(?:tf|hcl)$/.test(lower)) score += 35;
+  if (/(?:terraform|infra|deploy|k8s|helm|docker-compose)/.test(lower)) score += 20;
+  if (/(?:anthropic|claude|openai|gemini|vertex|bedrock|litellm|llm|provider|client|model|prompt|cache|agent|s3|storage|bucket|nat|vpc|aws|gcp|azure)/.test(lower)) {
+    score += 30;
+  }
+  if (/(?:^|\/)(?:tests?|__tests__|spec|fixtures|mocks|docs|examples|benchmarks)\//.test(lower)) {
+    score -= 22;
+  }
+  if (lower.endsWith(".yaml") || lower.endsWith(".yml")) score -= 4;
+  return score;
+}
+
+interface EdgeScanFinding {
+  file: string;
+  line: number;
+  pattern_id: string;
+  artery: string;
+  vendor: string;
+  severity: string;
+  recommended_morphs: string[];
+  message: string;
+  excerpt: string;
+}
+
+function scanSourceText(relPath: string, text: string): EdgeScanFinding[] {
+  const findings: EdgeScanFinding[] = [];
+  const lines = text.split(/\r?\n/);
+
+  for (const spec of EDGE_SCAN_PATTERNS) {
+    if (spec.suppressIfFileHas && spec.suppressIfFileHas.test(text)) {
+      continue;
+    }
+    let matchedForPattern = 0;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i] ?? "";
+      if (spec.regex.test(line)) {
+        findings.push({
+          file: relPath,
+          line: i + 1,
+          pattern_id: spec.pattern_id,
+          artery: spec.artery,
+          vendor: spec.vendor,
+          severity: spec.severity,
+          recommended_morphs: spec.recommended_morphs,
+          message: spec.message,
+          excerpt: line.trim().slice(0, 140),
+        });
+        matchedForPattern += 1;
+        if (matchedForPattern >= 2) break;
+      }
+    }
+  }
+
+  // Volatile timestamp/UUID in system prompt prefix detector
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? "";
+    if (EDGE_VOLATILE_RE.test(line)) {
+      const ctx = lines.slice(Math.max(0, i - 3), Math.min(lines.length, i + 4)).join(" ");
+      if (EDGE_PROMPT_CTX_RE.test(ctx)) {
+        findings.push({
+          file: relPath,
+          line: i + 1,
+          pattern_id: "volatile_prefix_cache_buster",
+          artery: "cross_artery_glue",
+          vendor: "Multi-Vendor",
+          severity: "critical",
+          recommended_morphs: ["alper_context_cliff_prefix_glue"],
+          message: "Dynamic timestamp/UUID inside system prompt busts byte-exact Prompt Cache prefixes (loses 75%-90% discount).",
+          excerpt: line.trim().slice(0, 140),
+        });
+        break;
+      }
+    }
+  }
+
+  return findings;
+}
+
+async function handleScanGitHub(request: Request): Promise<Response> {
+  const parsed = await readBoundedJson(request);
+  if (!parsed.ok) {
+    return parsed.response;
+  }
+  const rawRepo =
+    typeof parsed.data.repo === "string"
+      ? parsed.data.repo
+      : typeof parsed.data.url === "string"
+        ? parsed.data.url
+        : "";
+  const slug = parseGitHubRepoSlug(rawRepo);
+  if (!slug) {
+    return errorResponse(
+      400,
+      "invalid_repo",
+      "Provide a public GitHub repository as 'owner/repo' or 'https://github.com/owner/repo'.",
+    );
+  }
+
+  const ghHeaders = {
+    "user-agent": "RuleGen-Edge-Scanner/0.1.0 (+https://rulegen.fastmesh.dev)",
+    accept: "application/vnd.github+json",
+  };
+
+  let repoMetaRes: Response;
+  try {
+    repoMetaRes = await fetch(
+      `https://api.github.com/repos/${slug.owner}/${slug.repo}`,
+      { headers: ghHeaders, signal: AbortSignal.timeout(6000) },
+    );
+  } catch {
+    return errorResponse(502, "github_fetch_failed", "Failed to reach GitHub API.");
+  }
+
+  if (repoMetaRes.status === 404) {
+    return errorResponse(404, "repo_not_found", `Public repository '${slug.owner}/${slug.repo}' not found.`);
+  }
+  if (repoMetaRes.status === 403 || repoMetaRes.status === 429) {
+    return errorResponse(
+      429,
+      "github_rate_limited",
+      "GitHub unauthenticated API rate limit reached on this edge POP. Run locally with zero limits: uvx --from git+https://github.com/pjrpjr/rulegen rulegen scan .",
+    );
+  }
+  if (!repoMetaRes.ok) {
+    return errorResponse(502, "github_api_error", `GitHub API returned HTTP ${repoMetaRes.status}`);
+  }
+
+  const repoMeta = (await repoMetaRes.json()) as {
+    full_name?: string;
+    default_branch?: string;
+    stargazers_count?: number;
+    html_url?: string;
+    language?: string | null;
+  };
+  const defaultBranch = repoMeta.default_branch || "main";
+  const fullName = repoMeta.full_name || `${slug.owner}/${slug.repo}`;
+
+  const treeRes = await fetch(
+    `https://api.github.com/repos/${slug.owner}/${slug.repo}/git/trees/${encodeURIComponent(defaultBranch)}?recursive=1`,
+    { headers: ghHeaders, signal: AbortSignal.timeout(7000) },
+  );
+  if (!treeRes.ok) {
+    return errorResponse(502, "github_tree_error", `Failed to inspect git tree (HTTP ${treeRes.status})`);
+  }
+
+  const treeJson = (await treeRes.json()) as {
+    tree?: Array<{ path?: string; type?: string; size?: number }>;
+  };
+  const candidates = (treeJson.tree ?? [])
+    .filter(
+      (entry) =>
+        entry.type === "blob" &&
+        typeof entry.path === "string" &&
+        (entry.size ?? 0) > 0 &&
+        (entry.size ?? 0) <= 180_000,
+    )
+    .map((entry) => ({
+      path: entry.path as string,
+      score: scoreRepoFilePath(entry.path as string),
+    }))
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score || a.path.localeCompare(b.path))
+    .slice(0, 12);
+
+  const fileResults = await Promise.all(
+    candidates.map(async (item) => {
+      const encodedPath = item.path
+        .split("/")
+        .map((seg) => encodeURIComponent(seg))
+        .join("/");
+      const rawUrl = `https://raw.githubusercontent.com/${slug.owner}/${slug.repo}/${encodeURIComponent(defaultBranch)}/${encodedPath}`;
+      try {
+        const res = await fetch(rawUrl, {
+          headers: { "user-agent": ghHeaders["user-agent"] },
+          signal: AbortSignal.timeout(4500),
+        });
+        if (!res.ok) return [] as EdgeScanFinding[];
+        const text = (await res.text()).slice(0, 120_000);
+        return scanSourceText(item.path, text);
+      } catch {
+        return [] as EdgeScanFinding[];
+      }
+    }),
+  );
+
+  const allFindings = fileResults.flat().slice(0, 30);
+  const matchedMorphs = Array.from(
+    new Set(allFindings.flatMap((f) => f.recommended_morphs)),
+  );
+  const arteries = Array.from(new Set(allFindings.map((f) => f.artery)));
+  const alperGlueNeeded = allFindings.some(
+    (f) =>
+      f.pattern_id === "long_context_200k_cliff_risk" ||
+      f.pattern_id === "volatile_prefix_cache_buster",
+  );
+
+  const egressProvider: SimulateInput["egress_provider"] = allFindings.some(
+    (f) => f.vendor === "GCP",
+  )
+    ? "gcp_gcs"
+    : allFindings.some((f) => f.vendor === "Azure")
+      ? "azure_blob"
+      : "aws_s3_nat";
+  const llmProvider: SimulateInput["llm_provider"] = allFindings.some(
+    (f) => f.vendor === "OpenAI",
+  )
+    ? "openai_gpt41"
+    : allFindings.some((f) => f.vendor === "Google")
+      ? "gemini_25_pro"
+      : "anthropic_sonnet";
+  const hasCloud = arteries.includes("cloud_egress");
+  const hasAi = arteries.includes("ai_inference") || alperGlueNeeded;
+
+  const modeled = runBillSimulation({
+    egress_tb_month: hasCloud ? 25 : 0,
+    egress_provider: egressProvider,
+    input_m_tokens_month: hasAi ? 1500 : 0,
+    llm_provider: llmProvider,
+    cacheable_prefix_pct: 75,
+    over_200k_pct: alperGlueNeeded ? 35 : 0,
+    async_batch_pct: 50,
+  });
+
+  return jsonResponse({
+    repo: fullName,
+    repo_url: repoMeta.html_url || `https://github.com/${fullName}`,
+    default_branch: defaultBranch,
+    stars: repoMeta.stargazers_count ?? 0,
+    language: repoMeta.language ?? null,
+    files_inspected: candidates.length,
+    findings_count: allFindings.length,
+    arteries_detected: arteries,
+    matched_morphs: matchedMorphs,
+    alper_glue_needed: alperGlueNeeded,
+    findings: allFindings,
+    modeled_growth_profile: modeled,
+    share_url: `https://rulegen.fastmesh.dev/?repo=${encodeURIComponent(fullName)}`,
+    cli_full_scan: `git clone --depth 1 https://github.com/${fullName}.git /tmp/target && uvx --from git+https://github.com/pjrpjr/rulegen rulegen scan /tmp/target --emit-cert ./cert`,
+    checkout_url: CREEM_PRO_CHECKOUT_URL,
+  });
+}
+
 interface SimulateInput {
   egress_tb_month: number;
   egress_provider: "aws_s3_nat" | "gcp_gcs" | "azure_blob";
@@ -1111,6 +1504,22 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--border);font-
 <div class="card"><h3>Alper Missing-Morphism Glue</h3><div class="kpi">&lt;95 lines stdlib</div><p>When vendor switches deadlock on <code>&gt;200K</code> 2x cliffs + cache-busting prefixes, RuleGen synthesizes minimal stdlib proxies and heals <code>certificate.lean</code>.</p></div>
 <div class="card"><h3>Bilateral .morph Protocol</h3><div class="kpi">${authorPct}% / ${protoPct}% Split</div><p>Domain experts (FinOps, tariffs, tax, ERCOT, interchange) submit PRs verified by Lean 4 CI and earn permanent automated <code>${authorPct}%</code> author splits.</p></div>
 </div>
+<h2>Live 0-Install Public GitHub Repo Scanner (No Clone Required)</h2>
+<div class="card">
+<p style="margin-bottom:10px">Paste any public GitHub repo (<code>owner/repo</code> or URL) to inspect Terraform/Python/TS files live on Cloudflare Edge for AWS/GCP/Azure egress, uncached LLM calls, <code>&gt;200K</code> 2x cliffs, and cache-busting prefixes.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+<input id="r_in" type="text" value="browser-use/browser-use" placeholder="owner/repo or https://github.com/owner/repo" style="flex:1;min-width:240px;padding:9px 12px;background:var(--code);color:#fff;border:1px solid var(--border);border-radius:8px;font:13px ui-monospace,monospace">
+<button class="btn" id="r_btn" onclick="runRepoScan()">Scan Repo Live</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:12px">
+<span style="color:var(--muted)">Try:</span>
+<a href="javascript:void(0)" onclick="document.getElementById('r_in').value='browser-use/browser-use';runRepoScan()">browser-use/browser-use</a> ·
+<a href="javascript:void(0)" onclick="document.getElementById('r_in').value='langgenius/dify';runRepoScan()">langgenius/dify</a> ·
+<a href="javascript:void(0)" onclick="document.getElementById('r_in').value='open-webui/open-webui';runRepoScan()">open-webui/open-webui</a> ·
+<a href="javascript:void(0)" onclick="document.getElementById('r_in').value='BerriAI/litellm';runRepoScan()">BerriAI/litellm</a>
+</div>
+<pre id="r_out" style="margin:0;padding:12px;background:var(--code);border:1px solid var(--border);border-radius:8px;font:12px/1.5 ui-monospace,monospace;overflow-x:auto;color:#d1fae5">Click "Scan Repo Live" or open https://rulegen.fastmesh.dev/?repo=owner/repo to run POST /v1/scan-github live.</pre>
+</div>
 <h2>Live Interactive Bill &amp; Cliff Simulator (0-Install · 45 Official .morph Rules)</h2>
 <div class="card">
 <div class="grid" style="margin:0 0 10px">
@@ -1125,7 +1534,7 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--border);font-
 <button class="btn" id="s_btn" onclick="runSim()">Simulate Verified Savings</button>
 <pre id="s_out" style="margin:12px 0 0;padding:12px;background:var(--code);border:1px solid var(--border);border-radius:8px;font:12.5px/1.5 ui-monospace,monospace;overflow-x:auto;color:#d1fae5">Click "Simulate Verified Savings" to query POST /v1/simulate live on Cloudflare Edge.</pre>
 </div>
-<script>async function runSim(){const b=document.getElementById('s_btn'),o=document.getElementById('s_out');b.textContent='Computing...';try{const r=await fetch('/v1/simulate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({egress_tb_month:+s_eg.value,egress_provider:s_ep.value,input_m_tokens_month:+s_tok.value,llm_provider:s_lp.value,cacheable_prefix_pct:+s_cp.value,over_200k_pct:+s_200.value,async_batch_pct:+s_bp.value})});const d=await r.json();o.textContent=['Baseline: $'+d.baseline_monthly_usd.toLocaleString()+'/mo -> Optimized: $'+d.optimized_monthly_usd.toLocaleString()+'/mo','Monthly Saved: $'+d.monthly_savings_usd.toLocaleString()+' (-'+d.savings_pct+'%) | Annual: $'+d.annual_savings_usd.toLocaleString(),'Alper >200K Glue Triggered: '+d.alper_glue_triggered,'Legal Chain: '+d.chain.join(' -> '),'Invariants: ToS=true · Residency=preserved · Lean4=0_sorryAx'].join(String.fromCharCode(10))}catch(e){o.textContent='Error: '+e}b.textContent='Simulate Verified Savings'}</script>
+<script>async function runRepoScan(){const b=document.getElementById('r_btn'),o=document.getElementById('r_out'),inp=document.getElementById('r_in');const repo=(inp.value||'').trim();if(!repo){o.textContent='Enter owner/repo';return}b.textContent='Scanning...';o.textContent='Fetching public git tree & top infra/LLM files from GitHub...';try{const r=await fetch('/v1/scan-github',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({repo})});const d=await r.json();if(!r.ok){o.textContent='Scan error ('+r.status+'): '+(d.message||d.error||'unknown');b.textContent='Scan Repo Live';return}const nl=String.fromCharCode(10);const lines=['Repo: '+d.repo+' ('+(d.stars||0).toLocaleString()+' stars · branch '+d.default_branch+')','Files inspected: '+d.files_inspected+' | Findings: '+d.findings_count+' | Alper >200K/Prefix Glue Needed: '+d.alper_glue_needed,'Matched .morph rules: '+(d.matched_morphs.length?d.matched_morphs.join(', '):'none in top 12 files'),'Modeled Growth Savings: $'+d.modeled_growth_profile.baseline_monthly_usd.toLocaleString()+'/mo -> $'+d.modeled_growth_profile.optimized_monthly_usd.toLocaleString()+'/mo (-'+d.modeled_growth_profile.savings_pct+'%)','Shareable Link: '+d.share_url,'Full Local Lean 4 Cert CLI: '+d.cli_full_scan,''];d.findings.slice(0,12).forEach(function(f){lines.push('['+f.severity.toUpperCase()+'] '+f.file+':'+f.line+' ('+f.pattern_id+') — '+f.message)});if(!d.findings.length){lines.push('No cost cliffs in top 12 sampled files. Run the local CLI above for an exhaustive repo + billing CSV scan.')}o.textContent=lines.join(nl)}catch(e){o.textContent='Error: '+e}b.textContent='Scan Repo Live'}async function runSim(){const b=document.getElementById('s_btn'),o=document.getElementById('s_out');b.textContent='Computing...';try{const r=await fetch('/v1/simulate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({egress_tb_month:+s_eg.value,egress_provider:s_ep.value,input_m_tokens_month:+s_tok.value,llm_provider:s_lp.value,cacheable_prefix_pct:+s_cp.value,over_200k_pct:+s_200.value,async_batch_pct:+s_bp.value})});const d=await r.json();o.textContent=['Baseline: $'+d.baseline_monthly_usd.toLocaleString()+'/mo -> Optimized: $'+d.optimized_monthly_usd.toLocaleString()+'/mo','Monthly Saved: $'+d.monthly_savings_usd.toLocaleString()+' (-'+d.savings_pct+'%) | Annual: $'+d.annual_savings_usd.toLocaleString(),'Alper >200K Glue Triggered: '+d.alper_glue_triggered,'Verified Chain: '+d.chain.join(' -> '),'Invariants: ToS=true · Residency=preserved · Lean4=0_sorryAx'].join(String.fromCharCode(10))}catch(e){o.textContent='Error: '+e}b.textContent='Simulate Verified Savings'}(function(){try{const q=new URLSearchParams(location.search).get('repo');if(q){document.getElementById('r_in').value=q;runRepoScan()}}catch(_){}})();</script>
 <h2>5 Real Public OSS AI Repo Audits (Zero-sorryAx Certificates)</h2>
 <table><thead><tr><th>Repository</th><th>Stars</th><th>Findings</th><th>Modeled Monthly (growth)</th><th>Lean 4 Audit</th></tr></thead><tbody>
 <tr><td><a href="https://github.com/pjrpjr/rulegen/blob/main/benchmarks/oss-audits/REPORT.md">langgenius/dify</a></td><td>162,673</td><td>164</td><td>$9,125 → $220.80 (-97.58%)</td><td>PASS 40/40 · 0 sorryAx</td></tr>
@@ -1136,7 +1545,7 @@ footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--border);font-
 </tbody></table>
 <h2>Live Pinned Cartridges (Cloudflare D1)</h2>
 <table><thead><tr><th>Cartridge</th><th>Author</th><th>Version</th><th>Morphs</th><th>Manifest SHA-256</th></tr></thead><tbody>${rows}</tbody></table>
-<footer>API Endpoints: <a href="/health">GET /health</a> · <a href="/v1/cartridges">GET /v1/cartridges</a> · <a href="/v1/ledger/splits">GET /v1/ledger/splits</a> · <code>POST /v1/checkout</code> · <code>POST /v1/webhooks/creem</code> · <code>POST /v1/cartridges/verify-manifest</code></footer>
+<footer>API Endpoints: <a href="/health">GET /health</a> · <a href="/v1/cartridges">GET /v1/cartridges</a> · <a href="/v1/ledger/splits">GET /v1/ledger/splits</a> · <code>POST /v1/scan-github</code> · <code>POST /v1/simulate</code> · <code>POST /v1/checkout</code> · <code>POST /v1/webhooks/creem</code> · <code>POST /v1/cartridges/verify-manifest</code></footer>
 </div></body></html>`;
 }
 
@@ -1168,6 +1577,13 @@ export async function handleRequest(
           "x-content-type-options": "nosniff",
         },
       });
+    }
+
+    if (path === "/v1/scan-github") {
+      if (method !== "POST") {
+        return errorResponse(405, "method_not_allowed", "Use POST /v1/scan-github");
+      }
+      return await handleScanGitHub(request);
     }
 
     if (path === "/v1/simulate") {
