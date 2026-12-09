@@ -1,0 +1,1412 @@
+{
+  "target": "/private/tmp/rulegen_oss_repos/ragflow",
+  "cartridge_id": "ai-cloud-arteries",
+  "cartridge_version": "1.0.0",
+  "author_id": "rulegen-core",
+  "workload": {
+    "name": "growth",
+    "residency": "US",
+    "monthly_egress_gb": 50000,
+    "monthly_nat_gb": 25000,
+    "monthly_cross_az_gb": 40000,
+    "monthly_input_mtokens": 800,
+    "monthly_output_mtokens": 160,
+    "cacheable_prefix_ratio": 0.85,
+    "batch_eligible_ratio": 0.6,
+    "long_context_gt_200k": true,
+    "egress_provider": "azure",
+    "inference_provider": "anthropic"
+  },
+  "findings": [
+    {
+      "file": ".github/workflows/sep-tests.yml",
+      "line": 320,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken; then",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "conf/all_models.json",
+      "line": 66,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"max_completion_tokens\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/llm_factories.json",
+      "line": 28,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"max_tokens\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/aimlapi.json",
+      "line": 61,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/anonrouter.json",
+      "line": 14,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/anthropic.json",
+      "line": 15,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/apiroute.json",
+      "line": 15,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/astraflow.json",
+      "line": 39,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/avian.json",
+      "line": 58,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/bedrock.json",
+      "line": 12,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/cheapaimodel.json",
+      "line": 14,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/cheaperinference.json",
+      "line": 30,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/cometapi.json",
+      "line": 78,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/empiriolabs.json",
+      "line": 16,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/futurmix.json",
+      "line": 61,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/gitee.json",
+      "line": 45,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/greennode.json",
+      "line": 17,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/greenpt.json",
+      "line": 17,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/hopbase.json",
+      "line": 14,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/hostinger_router.json",
+      "line": 15,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/huaweicloud.json",
+      "line": 176,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/hubris.json",
+      "line": 15,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/hunyuan.json",
+      "line": 40,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/infer.json",
+      "line": 14,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/jiekouai.json",
+      "line": 76,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/minimax.json",
+      "line": 18,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/moonshot.json",
+      "line": 16,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/morse.json",
+      "line": 39,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"max_output\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/n1n.json",
+      "line": 52,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/nvidia.json",
+      "line": 423,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/obscurify.json",
+      "line": 74,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/onomeo.json",
+      "line": 26,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/opper.json",
+      "line": 15,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/perplexity.json",
+      "line": 23,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/qiniu.json",
+      "line": 64,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/ruapi.json",
+      "line": 26,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/runcrate.json",
+      "line": 58,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/siliconflow.json",
+      "line": 79,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/straitly.json",
+      "line": 14,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/synthorai.json",
+      "line": 14,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"max_tokens\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/teamorouter.json",
+      "line": 14,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/tokenhub.json",
+      "line": 61,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/tokenpony.json",
+      "line": 168,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/trustedrouter.json",
+      "line": 15,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 200000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/wiro.json",
+      "line": 38,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "conf/models/zhipu-ai.json",
+      "line": 23,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"context_length\": 1000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "deps/download_deps.py",
+      "line": 88,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "return \"https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken\"",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "docker/docker-compose-base.yml",
+      "line": 100,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "soft: 500000",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "internal/agent/templates/your_starter_dataset_chatbot.json",
+      "line": 169,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "\"x\": 47.500000000000014,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "sdk/python/ragflow_sdk/modules/document.py",
+      "line": 36,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "self.parser_config = {\"pages\": [[1, 1000000]]}",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "test/playwright/conftest.py",
+      "line": 582,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "suffix = f\"{int(time.time() * 1000)}_{os.getpid()}_{secrets.randbelow(1000000)}\"",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "tools/scripts/download_dev_deps.py",
+      "line": 826,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "return \"https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken\"",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "web/public/pdfjs-dist/pdf.worker.min.js",
+      "line": 22,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "!function webpackUniversalModuleDefinition(e,t){\"object\"==typeof exports&&\"object\"==typeof module?module.exports=t():\"function\"==typeof defi",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "web/public/pdfjs-dist/pdf.worker.min.js",
+      "line": 22,
+      "pattern_id": "cache_busting_volatile_system_prompt",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "!function webpackUniversalModuleDefinition(e,t){\"object\"==typeof exports&&\"object\"==typeof module?module.exports=t():\"function\"==typeof defi",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue",
+        "anthropic_sonnet_prompt_caching_5m",
+        "openai_prompt_caching_75pct"
+      ],
+      "message": "Cache-busting volatile timestamp/UUID inside system prompt prevents Prompt Cache prefix hits (loses 75%-90% input discount); relocate via Alper prefix proxy."
+    },
+    {
+      "file": "web/src/components/document-preview/md/index.tsx",
+      "line": 37,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "const VIRTUALIZE_CHAR_THRESHOLD = 200_000;",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "web/src/components/document-preview/txt-preview.tsx",
+      "line": 30,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "const VIRTUALIZE_CHAR_THRESHOLD = 500_000;",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "web/src/components/file-uploader.tsx",
+      "line": 214,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "maxSize = 1024 * 1024 * 10000000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "web/src/components/hooks/use-toast.tsx",
+      "line": 25,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "const TOAST_REMOVE_DELAY = 1000000;",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "web/src/locales/az.ts",
+      "line": 1943,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "'Konteynerin tam HTTPS URL-i (m\u0259s\u0259l\u0259n, https://account.blob.core.windows.net/container). SAS tokeni il\u0259 autentifikasiya \u00fc\u00e7\u00fcn t\u0259l\u0259b olunur.',",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "web/src/locales/en.ts",
+      "line": 2167,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "'Full HTTPS URL of the container (e.g. https://account.blob.core.windows.net/container). Required for SAS-token auth.',",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "web/src/locales/fr.ts",
+      "line": 1710,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "\"URL HTTPS compl\u00e8te du conteneur (ex. : https://compte.blob.core.windows.net/conteneur). Requise pour l'authentification par jeton SAS.\",",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "web/src/locales/it.ts",
+      "line": 1464,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "\"URL HTTPS completo del container (es. https://account.blob.core.windows.net/container). Richiesto per l'autenticazione SAS-token.\",",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "web/src/locales/ja.ts",
+      "line": 2063,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "'\u30b3\u30f3\u30c6\u30ca\u306e\u5b8c\u5168\u306aHTTPS URL\u3067\u3059\uff08\u4f8b: https://account.blob.core.windows.net/container\uff09\u3002SAS-token\u8a8d\u8a3c\u3067\u306f\u5fc5\u9808\u3067\u3059\u3002',",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "web/src/locales/ko.ts",
+      "line": 2079,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "'\ucee8\ud14c\uc774\ub108\uc758 \uc804\uccb4 HTTPS URL (\uc608: https://account.blob.core.windows.net/container). SAS \ud1a0\ud070 \uc778\uc99d\uc5d0 \ud544\uc694\ud569\ub2c8\ub2e4.',",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "web/src/locales/tr.ts",
+      "line": 2056,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "\"Konteynerin tam HTTPS URL'si (\u00f6rne\u011fin https://account.blob.core.windows.net/container). SAS token kimlik do\u011frulamas\u0131 i\u00e7in zorunludur.\",",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "web/src/locales/uz.ts",
+      "line": 1831,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "'Konteynerning to\u2018liq HTTPS URL\u2019i (masalan, https://account.blob.core.windows.net/container). SAS-token autentifikatsiyasi uchun talab qilin",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "web/src/locales/zh.ts",
+      "line": 1500,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "'\u5bb9\u5668\u7684\u5b8c\u6574 HTTPS \u5730\u5740\uff08\u4f8b\u5982 https://account.blob.core.windows.net/container\uff09\uff0cSAS \u4ee4\u724c\u8ba4\u8bc1\u65f6\u5fc5\u586b\u3002',",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "web/src/pages/agent/form/components/json-viewer.tsx",
+      "line": 16,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "collapseStringsAfterLength={100000000000}",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "web/src/pages/agent/form-sheet/single-debug-sheet/index.tsx",
+      "line": 64,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "collapseStringsAfterLength={100000000000}",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "web/src/pages/agent/form-sheet/single-debug-sheet/model-inputs.tsx",
+      "line": 36,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "collapseStringsAfterLength={100000000000}",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "web/src/pages/user-setting/chat-channel/constant/index.tsx",
+      "line": 549,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "placeholder: '102000000',",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "web/src/pages/user-setting/data-source/constant/index.tsx",
+      "line": 842,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "placeholder: 'https://account.blob.core.windows.net/container',",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "web/src/pages/user-setting/data-source/constant/index.tsx",
+      "line": 2034,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "placeholder: '300000',",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "web/src/services/admin-service.ts",
+      "line": 35,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "timeout: 300000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "web/src/utils/next-request.ts",
+      "line": 98,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "timeout: 300000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "web/src/utils/request.ts",
+      "line": 99,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "timeout: 300000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    }
+  ],
+  "billing_csv_summary": null,
+  "optimal_chains": [
+    {
+      "id": "chain_02eca39b005c",
+      "name": "AWS \u00d7 Azure \u00d7 Anthropic (5-Step Cross-Artery Chain)",
+      "description": "aws_nat_to_dynamodb_gateway_endpoint -> azure_blob_egress_to_private_endpoint -> aws_s3_cross_region_to_same_region_bedrock -> anthropic_haiku55_long_context_100k_to_standard -> anthropic_sonnet_cache_plus_batch_stacked",
+      "morph_ids": [
+        "aws_nat_to_dynamodb_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_s3_cross_region_to_same_region_bedrock",
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "artery_a_morph_ids": [
+        "aws_nat_to_dynamodb_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_s3_cross_region_to_same_region_bedrock"
+      ],
+      "artery_b_morph_ids": [
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "glue_morph_ids": [],
+      "residency": "US",
+      "baseline_monthly_microusd": 7625000000,
+      "optimized_monthly_microusd": 220800000,
+      "savings_pct": 97.1,
+      "max_added_latency_ms": 0,
+      "semantic_classes": [
+        "EXACT_BITWISE",
+        "EQUIVALENT_CHUNKED_REDUCE",
+        "EQUIVALENT_CACHE_PREFIX"
+      ],
+      "tos_compliant": true,
+      "baseline_monthly_usd": 7625.0,
+      "optimized_monthly_usd": 220.8,
+      "monthly_savings_usd": 7404.2
+    },
+    {
+      "id": "chain_6276d1a95f2f",
+      "name": "AWS \u00d7 Azure \u00d7 Anthropic (5-Step Cross-Artery Chain)",
+      "description": "aws_nat_to_s3_gateway_endpoint -> azure_blob_egress_to_private_endpoint -> aws_cross_az_to_same_az -> anthropic_haiku55_long_context_100k_to_standard -> anthropic_sonnet_cache_plus_batch_stacked",
+      "morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_cross_az_to_same_az",
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "artery_a_morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_cross_az_to_same_az"
+      ],
+      "artery_b_morph_ids": [
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "glue_morph_ids": [],
+      "residency": "US",
+      "baseline_monthly_microusd": 7625000000,
+      "optimized_monthly_microusd": 220800000,
+      "savings_pct": 97.1,
+      "max_added_latency_ms": 0,
+      "semantic_classes": [
+        "EXACT_BITWISE",
+        "EQUIVALENT_CHUNKED_REDUCE",
+        "EQUIVALENT_CACHE_PREFIX"
+      ],
+      "tos_compliant": true,
+      "baseline_monthly_usd": 7625.0,
+      "optimized_monthly_usd": 220.8,
+      "monthly_savings_usd": 7404.2
+    },
+    {
+      "id": "chain_90d120fecd6c",
+      "name": "AWS \u00d7 Azure \u00d7 Anthropic (5-Step Cross-Artery Chain)",
+      "description": "aws_nat_to_s3_gateway_endpoint -> azure_blob_egress_to_private_endpoint -> aws_s3_cross_region_to_same_region_bedrock -> anthropic_haiku55_long_context_100k_to_standard -> anthropic_sonnet_cache_plus_batch_stacked",
+      "morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_s3_cross_region_to_same_region_bedrock",
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "artery_a_morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_s3_cross_region_to_same_region_bedrock"
+      ],
+      "artery_b_morph_ids": [
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "glue_morph_ids": [],
+      "residency": "US",
+      "baseline_monthly_microusd": 7625000000,
+      "optimized_monthly_microusd": 220800000,
+      "savings_pct": 97.1,
+      "max_added_latency_ms": 0,
+      "semantic_classes": [
+        "EXACT_BITWISE",
+        "EQUIVALENT_CHUNKED_REDUCE",
+        "EQUIVALENT_CACHE_PREFIX"
+      ],
+      "tos_compliant": true,
+      "baseline_monthly_usd": 7625.0,
+      "optimized_monthly_usd": 220.8,
+      "monthly_savings_usd": 7404.2
+    },
+    {
+      "id": "chain_ac0312bb5b72",
+      "name": "AWS \u00d7 Azure \u00d7 Anthropic (5-Step Cross-Artery Chain)",
+      "description": "aws_nat_to_dynamodb_gateway_endpoint -> azure_blob_egress_to_private_endpoint -> aws_cross_az_to_same_az -> anthropic_haiku55_long_context_100k_to_standard -> anthropic_sonnet_cache_plus_batch_stacked",
+      "morph_ids": [
+        "aws_nat_to_dynamodb_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_cross_az_to_same_az",
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "artery_a_morph_ids": [
+        "aws_nat_to_dynamodb_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_cross_az_to_same_az"
+      ],
+      "artery_b_morph_ids": [
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "glue_morph_ids": [],
+      "residency": "US",
+      "baseline_monthly_microusd": 7625000000,
+      "optimized_monthly_microusd": 220800000,
+      "savings_pct": 97.1,
+      "max_added_latency_ms": 0,
+      "semantic_classes": [
+        "EXACT_BITWISE",
+        "EQUIVALENT_CHUNKED_REDUCE",
+        "EQUIVALENT_CACHE_PREFIX"
+      ],
+      "tos_compliant": true,
+      "baseline_monthly_usd": 7625.0,
+      "optimized_monthly_usd": 220.8,
+      "monthly_savings_usd": 7404.2
+    },
+    {
+      "id": "chain_0b03da6e6b4b",
+      "name": "AWS \u00d7 Cloudflare \u00d7 Anthropic (5-Step Cross-Artery Chain)",
+      "description": "aws_nat_to_s3_gateway_endpoint -> azure_blob_egress_to_cloudflare_r2 -> aws_s3_cross_region_to_same_region_bedrock -> anthropic_haiku55_long_context_100k_to_standard -> anthropic_sonnet_cache_plus_batch_stacked",
+      "morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "azure_blob_egress_to_cloudflare_r2",
+        "aws_s3_cross_region_to_same_region_bedrock",
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "artery_a_morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "azure_blob_egress_to_cloudflare_r2",
+        "aws_s3_cross_region_to_same_region_bedrock"
+      ],
+      "artery_b_morph_ids": [
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "glue_morph_ids": [],
+      "residency": "US",
+      "baseline_monthly_microusd": 7625000000,
+      "optimized_monthly_microusd": 220800000,
+      "savings_pct": 97.1,
+      "max_added_latency_ms": 15,
+      "semantic_classes": [
+        "EXACT_BITWISE",
+        "EQUIVALENT_CHUNKED_REDUCE",
+        "EQUIVALENT_CACHE_PREFIX"
+      ],
+      "tos_compliant": true,
+      "baseline_monthly_usd": 7625.0,
+      "optimized_monthly_usd": 220.8,
+      "monthly_savings_usd": 7404.2
+    }
+  ],
+  "top_chain": {
+    "id": "chain_02eca39b005c",
+    "name": "AWS \u00d7 Azure \u00d7 Anthropic (5-Step Cross-Artery Chain)",
+    "description": "aws_nat_to_dynamodb_gateway_endpoint -> azure_blob_egress_to_private_endpoint -> aws_s3_cross_region_to_same_region_bedrock -> anthropic_haiku55_long_context_100k_to_standard -> anthropic_sonnet_cache_plus_batch_stacked",
+    "morph_ids": [
+      "aws_nat_to_dynamodb_gateway_endpoint",
+      "azure_blob_egress_to_private_endpoint",
+      "aws_s3_cross_region_to_same_region_bedrock",
+      "anthropic_haiku55_long_context_100k_to_standard",
+      "anthropic_sonnet_cache_plus_batch_stacked"
+    ],
+    "artery_a_morph_ids": [
+      "aws_nat_to_dynamodb_gateway_endpoint",
+      "azure_blob_egress_to_private_endpoint",
+      "aws_s3_cross_region_to_same_region_bedrock"
+    ],
+    "artery_b_morph_ids": [
+      "anthropic_haiku55_long_context_100k_to_standard",
+      "anthropic_sonnet_cache_plus_batch_stacked"
+    ],
+    "glue_morph_ids": [],
+    "residency": "US",
+    "baseline_monthly_microusd": 7625000000,
+    "optimized_monthly_microusd": 220800000,
+    "savings_pct": 97.1,
+    "max_added_latency_ms": 0,
+    "semantic_classes": [
+      "EXACT_BITWISE",
+      "EQUIVALENT_CHUNKED_REDUCE",
+      "EQUIVALENT_CACHE_PREFIX"
+    ],
+    "tos_compliant": true,
+    "baseline_monthly_usd": 7625.0,
+    "optimized_monthly_usd": 220.8,
+    "monthly_savings_usd": 7404.2
+  },
+  "baseline_monthly_usd": 7625.0,
+  "optimized_monthly_usd": 220.8,
+  "monthly_savings_usd": 7404.2,
+  "savings_pct": 97.1,
+  "alper_gap_detected": true,
+  "alper_gap_reason": "Detected cache_busting_volatile_system_prompt, long_context_200k_cliff_risk: vendor buttons alone cannot unlock Prompt Caching or escape the >200K 2x cliff without Alper glue M* (run `rulegen interpolate`).",
+  "certificate_path": "/Users/a1-6/Documents/rulegen/.swarm-wt/oss-auditor/benchmarks/oss-audits/ragflow/certificate.lean",
+  "certificate_sha256": "090e2af816eb21aaf0a6f2856d2b8a63ee528b754b21691e9d87767a62dda91f",
+  "lean_audit": {
+    "passed": true,
+    "lean_file": "/Users/a1-6/Documents/rulegen/.swarm-wt/oss-auditor/benchmarks/oss-audits/ragflow/certificate.lean",
+    "command": [
+      "/opt/homebrew/bin/lake",
+      "env",
+      "lean",
+      "/var/folders/vj/c2pg0lb93j5661t7zgld1kkh0000gn/T/rulegen_audit_g51x4g80/certificate.lean"
+    ],
+    "returncode": 0,
+    "declarations": [
+      "RuleGenCert.residencyCompatible",
+      "RuleGenCert.residency_refl",
+      "RuleGenCert.residency_trans",
+      "RuleGenCert.scaleCost",
+      "RuleGenCert.scaleCost_mono",
+      "RuleGenCert.scaleCost_le",
+      "RuleGenCert.RuleMor.comp",
+      "RuleGenCert.CrossArteryMor.totalCost",
+      "RuleGenCert.CrossArteryMor.totalCost_le",
+      "RuleGenCert.CrossArteryMor.totalCost_mono",
+      "RuleGenCert.CrossArteryMor.both_tos_compliant",
+      "RuleGenCert.dynStep",
+      "RuleGenCert.dyn_ttl_stays_warm",
+      "RuleGenCert.arteryA_node_0",
+      "RuleGenCert.arteryA_node_1",
+      "RuleGenCert.arteryA_step_1_aws_nat_to_dynamodb_gateway_endpoint",
+      "RuleGenCert.arteryA_node_2",
+      "RuleGenCert.arteryA_step_2_azure_blob_egress_to_private_endpoint",
+      "RuleGenCert.arteryA_node_3",
+      "RuleGenCert.arteryA_step_3_aws_s3_cross_region_to_same_region_bedrock",
+      "RuleGenCert.arteryA_chain",
+      "RuleGenCert.arteryB_node_0",
+      "RuleGenCert.arteryB_node_1",
+      "RuleGenCert.arteryB_step_1_anthropic_haiku55_long_context_100k_to_standard",
+      "RuleGenCert.arteryB_node_2",
+      "RuleGenCert.arteryB_step_2_anthropic_sonnet_cache_plus_batch_stacked",
+      "RuleGenCert.arteryB_chain",
+      "RuleGenCert.crossArteryCert",
+      "RuleGenCert.cert_cross_artery_tos_compliant",
+      "RuleGenCert.cert_cross_artery_cost_nonincreasing",
+      "RuleGenCert.cert_residency_preserved",
+      "RuleGenCert.cert_dynamic_cache_ttl_warm",
+      "RuleGenCert.certBaselineMicroUsd",
+      "RuleGenCert.certOptimizedMicroUsd",
+      "RuleGenCert.certMinSavingsPct",
+      "RuleGenCert.certTotalAddedLatencyMs",
+      "RuleGenCert.certLatencyBudgetMs",
+      "RuleGenCert.cert_cost_reduced",
+      "RuleGenCert.cert_savings_guarantee",
+      "RuleGenCert.cert_latency_bounded"
+    ],
+    "axioms_by_decl": {
+      "RuleGenCert.residencyCompatible": [],
+      "RuleGenCert.residency_refl": [],
+      "RuleGenCert.residency_trans": [
+        "propext"
+      ],
+      "RuleGenCert.scaleCost": [],
+      "RuleGenCert.scaleCost_mono": [
+        "propext"
+      ],
+      "RuleGenCert.scaleCost_le": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.RuleMor.comp": [
+        "propext"
+      ],
+      "RuleGenCert.CrossArteryMor.totalCost": [],
+      "RuleGenCert.CrossArteryMor.totalCost_le": [],
+      "RuleGenCert.CrossArteryMor.totalCost_mono": [],
+      "RuleGenCert.CrossArteryMor.both_tos_compliant": [
+        "propext"
+      ],
+      "RuleGenCert.dynStep": [],
+      "RuleGenCert.dyn_ttl_stays_warm": [
+        "propext"
+      ],
+      "RuleGenCert.arteryA_node_0": [],
+      "RuleGenCert.arteryA_node_1": [],
+      "RuleGenCert.arteryA_step_1_aws_nat_to_dynamodb_gateway_endpoint": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.arteryA_node_2": [],
+      "RuleGenCert.arteryA_step_2_azure_blob_egress_to_private_endpoint": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.arteryA_node_3": [],
+      "RuleGenCert.arteryA_step_3_aws_s3_cross_region_to_same_region_bedrock": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.arteryA_chain": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.arteryB_node_0": [],
+      "RuleGenCert.arteryB_node_1": [],
+      "RuleGenCert.arteryB_step_1_anthropic_haiku55_long_context_100k_to_standard": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.arteryB_node_2": [],
+      "RuleGenCert.arteryB_step_2_anthropic_sonnet_cache_plus_batch_stacked": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.arteryB_chain": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.crossArteryCert": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.cert_cross_artery_tos_compliant": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.cert_cross_artery_cost_nonincreasing": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.cert_residency_preserved": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.cert_dynamic_cache_ttl_warm": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.certBaselineMicroUsd": [],
+      "RuleGenCert.certOptimizedMicroUsd": [],
+      "RuleGenCert.certMinSavingsPct": [],
+      "RuleGenCert.certTotalAddedLatencyMs": [],
+      "RuleGenCert.certLatencyBudgetMs": [],
+      "RuleGenCert.cert_cost_reduced": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.cert_savings_guarantee": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.cert_latency_bounded": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "forbidden_tokens_found": [],
+    "disallowed_axioms": {},
+    "missing_declarations": [],
+    "stdout": "'RuleGenCert.residencyCompatible' does not depend on any axioms\n'RuleGenCert.residency_refl' does not depend on any axioms\n'RuleGenCert.residency_trans' depends on axioms: [propext]\n'RuleGenCert.scaleCost' does not depend on any axioms\n'RuleGenCert.scaleCost_mono' depends on axioms: [propext]\n'RuleGenCert.scaleCost_le' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.RuleMor.comp' depends on axioms: [propext]\n'RuleGenCert.CrossArteryMor.totalCost' does not depend on any axioms\n'RuleGenCert.CrossArteryMor.totalCost_le' does not depend on any axioms\n'RuleGenCert.CrossArteryMor.totalCost_mono' does not depend on any axioms\n'RuleGenCert.CrossArteryMor.both_tos_compliant' depends on axioms: [propext]\n'RuleGenCert.dynStep' does not depend on any axioms\n'RuleGenCert.dyn_ttl_stays_warm' depends on axioms: [propext]\n'RuleGenCert.arteryA_node_0' does not depend on any axioms\n'RuleGenCert.arteryA_node_1' does not depend on any axioms\n'RuleGenCert.arteryA_step_1_aws_nat_to_dynamodb_gateway_endpoint' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryA_node_2' does not depend on any axioms\n'RuleGenCert.arteryA_step_2_azure_blob_egress_to_private_endpoint' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryA_node_3' does not depend on any axioms\n'RuleGenCert.arteryA_step_3_aws_s3_cross_region_to_same_region_bedrock' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryA_chain' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryB_node_0' does not depend on any axioms\n'RuleGenCert.arteryB_node_1' does not depend on any axioms\n'RuleGenCert.arteryB_step_1_anthropic_haiku55_long_context_100k_to_standard' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryB_node_2' does not depend on any axioms\n'RuleGenCert.arteryB_step_2_anthropic_sonnet_cache_plus_batch_stacked' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryB_chain' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.crossArteryCert' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_cross_artery_tos_compliant' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_cross_artery_cost_nonincreasing' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_residency_preserved' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_dynamic_cache_ttl_warm' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.certBaselineMicroUsd' does not depend on any axioms\n'RuleGenCert.certOptimizedMicroUsd' does not depend on any axioms\n'RuleGenCert.certMinSavingsPct' does not depend on any axioms\n'RuleGenCert.certTotalAddedLatencyMs' does not depend on any axioms\n'RuleGenCert.certLatencyBudgetMs' does not depend on any axioms\n'RuleGenCert.cert_cost_reduced' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_savings_guarantee' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_latency_bounded' depends on axioms: [propext, Quot.sound]\n",
+    "stderr": "",
+    "elapsed_seconds": 12.315
+  },
+  "scan_hash": "57e2258e3693e810dfe48c7b66d9de6bbac0d1546304e165c56279b6f9147f4a"
+}

@@ -1,0 +1,159 @@
+{
+  "passed": true,
+  "lean_file": "/Users/a1-6/Documents/rulegen/.swarm-wt/oss-auditor/benchmarks/oss-audits/ragflow/certificate.lean",
+  "command": [
+    "/opt/homebrew/bin/lake",
+    "env",
+    "lean",
+    "/var/folders/vj/c2pg0lb93j5661t7zgld1kkh0000gn/T/rulegen_audit_qyppy5ag/certificate.lean"
+  ],
+  "returncode": 0,
+  "declarations": [
+    "RuleGenCert.residencyCompatible",
+    "RuleGenCert.residency_refl",
+    "RuleGenCert.residency_trans",
+    "RuleGenCert.scaleCost",
+    "RuleGenCert.scaleCost_mono",
+    "RuleGenCert.scaleCost_le",
+    "RuleGenCert.RuleMor.comp",
+    "RuleGenCert.CrossArteryMor.totalCost",
+    "RuleGenCert.CrossArteryMor.totalCost_le",
+    "RuleGenCert.CrossArteryMor.totalCost_mono",
+    "RuleGenCert.CrossArteryMor.both_tos_compliant",
+    "RuleGenCert.dynStep",
+    "RuleGenCert.dyn_ttl_stays_warm",
+    "RuleGenCert.arteryA_node_0",
+    "RuleGenCert.arteryA_node_1",
+    "RuleGenCert.arteryA_step_1_aws_nat_to_dynamodb_gateway_endpoint",
+    "RuleGenCert.arteryA_node_2",
+    "RuleGenCert.arteryA_step_2_azure_blob_egress_to_private_endpoint",
+    "RuleGenCert.arteryA_node_3",
+    "RuleGenCert.arteryA_step_3_aws_s3_cross_region_to_same_region_bedrock",
+    "RuleGenCert.arteryA_chain",
+    "RuleGenCert.arteryB_node_0",
+    "RuleGenCert.arteryB_node_1",
+    "RuleGenCert.arteryB_step_1_anthropic_haiku55_long_context_100k_to_standard",
+    "RuleGenCert.arteryB_node_2",
+    "RuleGenCert.arteryB_step_2_anthropic_sonnet_cache_plus_batch_stacked",
+    "RuleGenCert.arteryB_chain",
+    "RuleGenCert.crossArteryCert",
+    "RuleGenCert.cert_cross_artery_tos_compliant",
+    "RuleGenCert.cert_cross_artery_cost_nonincreasing",
+    "RuleGenCert.cert_residency_preserved",
+    "RuleGenCert.cert_dynamic_cache_ttl_warm",
+    "RuleGenCert.certBaselineMicroUsd",
+    "RuleGenCert.certOptimizedMicroUsd",
+    "RuleGenCert.certMinSavingsPct",
+    "RuleGenCert.certTotalAddedLatencyMs",
+    "RuleGenCert.certLatencyBudgetMs",
+    "RuleGenCert.cert_cost_reduced",
+    "RuleGenCert.cert_savings_guarantee",
+    "RuleGenCert.cert_latency_bounded"
+  ],
+  "axioms_by_decl": {
+    "RuleGenCert.residencyCompatible": [],
+    "RuleGenCert.residency_refl": [],
+    "RuleGenCert.residency_trans": [
+      "propext"
+    ],
+    "RuleGenCert.scaleCost": [],
+    "RuleGenCert.scaleCost_mono": [
+      "propext"
+    ],
+    "RuleGenCert.scaleCost_le": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.RuleMor.comp": [
+      "propext"
+    ],
+    "RuleGenCert.CrossArteryMor.totalCost": [],
+    "RuleGenCert.CrossArteryMor.totalCost_le": [],
+    "RuleGenCert.CrossArteryMor.totalCost_mono": [],
+    "RuleGenCert.CrossArteryMor.both_tos_compliant": [
+      "propext"
+    ],
+    "RuleGenCert.dynStep": [],
+    "RuleGenCert.dyn_ttl_stays_warm": [
+      "propext"
+    ],
+    "RuleGenCert.arteryA_node_0": [],
+    "RuleGenCert.arteryA_node_1": [],
+    "RuleGenCert.arteryA_step_1_aws_nat_to_dynamodb_gateway_endpoint": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.arteryA_node_2": [],
+    "RuleGenCert.arteryA_step_2_azure_blob_egress_to_private_endpoint": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.arteryA_node_3": [],
+    "RuleGenCert.arteryA_step_3_aws_s3_cross_region_to_same_region_bedrock": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.arteryA_chain": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.arteryB_node_0": [],
+    "RuleGenCert.arteryB_node_1": [],
+    "RuleGenCert.arteryB_step_1_anthropic_haiku55_long_context_100k_to_standard": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.arteryB_node_2": [],
+    "RuleGenCert.arteryB_step_2_anthropic_sonnet_cache_plus_batch_stacked": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.arteryB_chain": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.crossArteryCert": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.cert_cross_artery_tos_compliant": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.cert_cross_artery_cost_nonincreasing": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.cert_residency_preserved": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.cert_dynamic_cache_ttl_warm": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.certBaselineMicroUsd": [],
+    "RuleGenCert.certOptimizedMicroUsd": [],
+    "RuleGenCert.certMinSavingsPct": [],
+    "RuleGenCert.certTotalAddedLatencyMs": [],
+    "RuleGenCert.certLatencyBudgetMs": [],
+    "RuleGenCert.cert_cost_reduced": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.cert_savings_guarantee": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RuleGenCert.cert_latency_bounded": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  "forbidden_tokens_found": [],
+  "disallowed_axioms": {},
+  "missing_declarations": [],
+  "stdout": "'RuleGenCert.residencyCompatible' does not depend on any axioms\n'RuleGenCert.residency_refl' does not depend on any axioms\n'RuleGenCert.residency_trans' depends on axioms: [propext]\n'RuleGenCert.scaleCost' does not depend on any axioms\n'RuleGenCert.scaleCost_mono' depends on axioms: [propext]\n'RuleGenCert.scaleCost_le' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.RuleMor.comp' depends on axioms: [propext]\n'RuleGenCert.CrossArteryMor.totalCost' does not depend on any axioms\n'RuleGenCert.CrossArteryMor.totalCost_le' does not depend on any axioms\n'RuleGenCert.CrossArteryMor.totalCost_mono' does not depend on any axioms\n'RuleGenCert.CrossArteryMor.both_tos_compliant' depends on axioms: [propext]\n'RuleGenCert.dynStep' does not depend on any axioms\n'RuleGenCert.dyn_ttl_stays_warm' depends on axioms: [propext]\n'RuleGenCert.arteryA_node_0' does not depend on any axioms\n'RuleGenCert.arteryA_node_1' does not depend on any axioms\n'RuleGenCert.arteryA_step_1_aws_nat_to_dynamodb_gateway_endpoint' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryA_node_2' does not depend on any axioms\n'RuleGenCert.arteryA_step_2_azure_blob_egress_to_private_endpoint' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryA_node_3' does not depend on any axioms\n'RuleGenCert.arteryA_step_3_aws_s3_cross_region_to_same_region_bedrock' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryA_chain' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryB_node_0' does not depend on any axioms\n'RuleGenCert.arteryB_node_1' does not depend on any axioms\n'RuleGenCert.arteryB_step_1_anthropic_haiku55_long_context_100k_to_standard' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryB_node_2' does not depend on any axioms\n'RuleGenCert.arteryB_step_2_anthropic_sonnet_cache_plus_batch_stacked' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryB_chain' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.crossArteryCert' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_cross_artery_tos_compliant' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_cross_artery_cost_nonincreasing' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_residency_preserved' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_dynamic_cache_ttl_warm' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.certBaselineMicroUsd' does not depend on any axioms\n'RuleGenCert.certOptimizedMicroUsd' does not depend on any axioms\n'RuleGenCert.certMinSavingsPct' does not depend on any axioms\n'RuleGenCert.certTotalAddedLatencyMs' does not depend on any axioms\n'RuleGenCert.certLatencyBudgetMs' does not depend on any axioms\n'RuleGenCert.cert_cost_reduced' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_savings_guarantee' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_latency_bounded' depends on axioms: [propext, Quot.sound]\n",
+  "stderr": "",
+  "elapsed_seconds": 9.252
+}
