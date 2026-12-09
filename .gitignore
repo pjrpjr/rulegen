@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+
+# Lean 4 build artifacts
+lean/.lake/build/
+lean/.lake/packages/
+
+# Node / Wrangler
+gateway/node_modules/
+gateway/.wrangler/
+gateway/dist/
+
+# Secrets & local DBs (STRICTLY NEVER COMMIT)
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+.dev.vars
+
+# Scratch / cloned external benchmark repos
+benchmarks/_repos/
+.DS_Store
+
+# Swarm temporary worktrees
+.swarm-wt/

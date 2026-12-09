@@ -1,0 +1,19 @@
+RuleGen
+Copyright 2026 RuleGen Contributors
+
+This product includes software derived from and inspired by FormalGen:
+  lamm-mit/FormalGen (https://github.com/lamm-mit/FormalGen)
+  Marom, Lee and Buehler, Markus J. (2026),
+  "FormalGen: Agentic formalization and verification of physical mechanisms for compositional design",
+  arXiv:2611.41809.
+  Licensed under the Apache License, Version 2.0.
+
+Modifications and extensions in RuleGen:
+  - Pure Lean 4 categorical composition kernel (StaticFamily & DynMor) ported from
+    FormalGen/lean/Static.lean and FormalGen/lean/Dyn.lean without heavy Mathlib dependencies.
+  - Added exact micro-dollar monotone cost algebra, unbreakable compliance invariants
+    (latency bounds, data residency preservation, semantic equivalence, official ToS assertions),
+    and official pricing documentation SHA-256 attestations.
+  - Added Alper missing-morphism gap interpolation & open-source glue code synthesis.
+  - Added bilateral .morph cartridge registry verifier, zero-gate CLI, and Cloudflare/Creem
+    parallel issuance & revenue-split interface.
