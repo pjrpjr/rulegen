@@ -4,7 +4,8 @@
 
 **Pure Lean 4 formal compiler, Alper missing-morphism interpolator, and bilateral `.morph` cartridge protocol for legal AI & cloud cost optimization.**
 
-- **Live Bilateral Issuance & Split Gateway (Cloudflare Workers + D1)**: [`https://rulegen.fastmesh.dev/health`](https://rulegen.fastmesh.dev/health) · [`/v1/ledger/splits`](https://rulegen.fastmesh.dev/v1/ledger/splits)
+- **Live Edge Portal & Bilateral Issuance Gateway (Cloudflare Workers + D1)**: [`https://rulegen.fastmesh.dev`](https://rulegen.fastmesh.dev) · [`/v1/cartridges`](https://rulegen.fastmesh.dev/v1/cartridges) · [`/v1/ledger/splits`](https://rulegen.fastmesh.dev/v1/ledger/splits)
+- **Self-Serve Pro Audit Certificate & Glue Bundle (`$29` one-time, zero human loop)**: [`https://www.creem.io/product/prod_5R4OWZMZg3fD4bsy7A7hBW`](https://www.creem.io/product/prod_5R4OWZMZg3fD4bsy7A7hBW)
 
 RuleGen extracts the categorical proof-reuse core of Apache 2.0 [`lamm-mit/FormalGen`](https://github.com/lamm-mit/FormalGen) (Marom & Buehler, 2026, `arXiv:2611.41809`) out of wet-lab materials science and compiles official vendor pricing/routing documentation into machine-checked Lean 4 certificates (`certificate.lean`, **zero `sorryAx`**, **zero Mathlib**) plus `<95`-line stdlib glue code when vendor switches alone deadlock.
 

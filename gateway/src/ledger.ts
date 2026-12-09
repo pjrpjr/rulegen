@@ -632,4 +632,16 @@ export class GatewayLedger {
     }
     return { status: "updated", record: updated };
   }
+
+  async listCartridges(): Promise<CartridgeRegistryRecord[]> {
+    const res = await this.db
+      .prepare(
+        `SELECT cartridge_id, author_id, version, manifest_sha256, morph_count,
+                manifest_json, tos_all_compliant, registered_at, updated_at
+         FROM cartridge_registry
+         ORDER BY updated_at DESC`,
+      )
+      .all<CartridgeRegistryRecord>();
+    return res.results ?? [];
+  }
 }
