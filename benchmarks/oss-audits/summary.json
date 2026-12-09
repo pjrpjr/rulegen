@@ -1,0 +1,802 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-09T01:05:00Z",
+  "cartridge_id": "ai-cloud-arteries",
+  "cartridge_version": "1.0.0",
+  "workload_preset": "growth",
+  "repos_audited": 5,
+  "combined_github_stars": 606396,
+  "total_findings_across_repos": 1728,
+  "lean_certificates_passed": 5,
+  "sorry_ax_count": 0,
+  "repos": [
+    {
+      "slug": "dify",
+      "repo": "langgenius/dify",
+      "stars": 162673,
+      "commit_sha": "47cdb3b70b84dea7bdc1ba224e537d1eedd0e71e",
+      "total_findings": 164,
+      "pattern_counts": {
+        "aws_bedrock_uncached_inference": 5,
+        "aws_missing_s3_vpc_gateway_endpoint": 1,
+        "aws_s3_internet_egress": 2,
+        "azure_blob_egress": 4,
+        "cache_busting_volatile_system_prompt": 4,
+        "gcp_gcs_egress": 1,
+        "long_context_200k_cliff_risk": 147
+      },
+      "sample_file_lines": [
+        "api/configs/middleware/storage/amazon_s3_storage_config.py:13",
+        "api/extensions/storage/azure_blob_storage.py:7",
+        "api/configs/middleware/storage/azure_blob_storage_config.py:26",
+        "api/.env.example:237",
+        "api/core/tools/builtin_tool/tool.py:44",
+        "api/core/plugin/entities/request.py:258",
+        "api/tests/unit_tests/extensions/storage/test_cloud_storage_delete.py:8",
+        "api/tests/unit_tests/services/retention/workflow_run/test_bundle_archive_maintenance.py:988"
+      ],
+      "verified_samples": [
+        {
+          "file": "api/configs/middleware/storage/amazon_s3_storage_config.py",
+          "line": 13,
+          "patterns": [
+            "aws_missing_s3_vpc_gateway_endpoint",
+            "aws_s3_internet_egress"
+          ],
+          "vendors": [
+            "AWS"
+          ],
+          "source_line": "description=\"URL of the S3-compatible storage endpoint (e.g., 'https://s3.amazonaws.com')\",",
+          "github_url": "https://github.com/langgenius/dify/blob/47cdb3b70b84dea7bdc1ba224e537d1eedd0e71e/api/configs/middleware/storage/amazon_s3_storage_config.py#L13"
+        },
+        {
+          "file": "api/extensions/storage/azure_blob_storage.py",
+          "line": 7,
+          "patterns": [
+            "azure_blob_egress"
+          ],
+          "vendors": [
+            "Azure"
+          ],
+          "source_line": "from azure.storage.blob import AccountSasPermissions, BlobServiceClient, ResourceTypes, generate_account_sas",
+          "github_url": "https://github.com/langgenius/dify/blob/47cdb3b70b84dea7bdc1ba224e537d1eedd0e71e/api/extensions/storage/azure_blob_storage.py#L7"
+        },
+        {
+          "file": "api/configs/middleware/storage/azure_blob_storage_config.py",
+          "line": 26,
+          "patterns": [
+            "azure_blob_egress"
+          ],
+          "vendors": [
+            "Azure"
+          ],
+          "source_line": "description=\"URL of the Azure Blob storage endpoint (e.g., 'https://mystorageaccount.blob.core.windows.net')\",",
+          "github_url": "https://github.com/langgenius/dify/blob/47cdb3b70b84dea7bdc1ba224e537d1eedd0e71e/api/configs/middleware/storage/azure_blob_storage_config.py#L26"
+        },
+        {
+          "file": "api/.env.example",
+          "line": 237,
+          "patterns": [
+            "azure_blob_egress"
+          ],
+          "vendors": [
+            "Azure"
+          ],
+          "source_line": "AZURE_BLOB_ACCOUNT_URL=https://<your_account_name>.blob.core.windows.net",
+          "github_url": "https://github.com/langgenius/dify/blob/47cdb3b70b84dea7bdc1ba224e537d1eedd0e71e/api/.env.example#L237"
+        },
+        {
+          "file": "api/core/tools/builtin_tool/tool.py",
+          "line": 44,
+          "patterns": [
+            "aws_bedrock_uncached_inference"
+          ],
+          "vendors": [
+            "AWS Bedrock"
+          ],
+          "source_line": "def invoke_model(self, user_id: str, prompt_messages: list[PromptMessage], stop: list[str]) -> LLMResult:",
+          "github_url": "https://github.com/langgenius/dify/blob/47cdb3b70b84dea7bdc1ba224e537d1eedd0e71e/api/core/tools/builtin_tool/tool.py#L44"
+        },
+        {
+          "file": "api/core/plugin/entities/request.py",
+          "line": 258,
+          "patterns": [
+            "long_context_200k_cliff_risk"
+          ],
+          "vendors": [
+            "Multi-Vendor"
+          ],
+          "source_line": "context_tokens: int | None = Field(default=None, gt=0, le=1_000_000_000)",
+          "github_url": "https://github.com/langgenius/dify/blob/47cdb3b70b84dea7bdc1ba224e537d1eedd0e71e/api/core/plugin/entities/request.py#L258"
+        },
+        {
+          "file": "api/tests/unit_tests/extensions/storage/test_cloud_storage_delete.py",
+          "line": 8,
+          "patterns": [
+            "gcp_gcs_egress"
+          ],
+          "vendors": [
+            "GCP"
+          ],
+          "source_line": "from google.cloud.storage import Client",
+          "github_url": "https://github.com/langgenius/dify/blob/47cdb3b70b84dea7bdc1ba224e537d1eedd0e71e/api/tests/unit_tests/extensions/storage/test_cloud_storage_delete.py#L8"
+        },
+        {
+          "file": "api/tests/unit_tests/services/retention/workflow_run/test_bundle_archive_maintenance.py",
+          "line": 988,
+          "patterns": [
+            "aws_s3_internet_egress"
+          ],
+          "vendors": [
+            "AWS"
+          ],
+          "source_line": "client = boto3.client(\"s3\", aws_access_key_id=\"test-access\", aws_secret_access_key=\"test-secret\")",
+          "github_url": "https://github.com/langgenius/dify/blob/47cdb3b70b84dea7bdc1ba224e537d1eedd0e71e/api/tests/unit_tests/services/retention/workflow_run/test_bundle_archive_maintenance.py#L988"
+        }
+      ],
+      "workload_preset": "growth",
+      "workload_profile": {
+        "name": "growth",
+        "residency": "US",
+        "monthly_egress_gb": 50000,
+        "monthly_nat_gb": 25000,
+        "monthly_cross_az_gb": 40000,
+        "monthly_input_mtokens": 800,
+        "monthly_output_mtokens": 160,
+        "cacheable_prefix_ratio": 0.85,
+        "batch_eligible_ratio": 0.6,
+        "long_context_gt_200k": true,
+        "egress_provider": "gcp",
+        "inference_provider": "anthropic"
+      },
+      "top_chain_id": "chain_20348d258091",
+      "top_chain_name": "AWS \u00d7 GCP \u00d7 Anthropic (5-Step Cross-Artery Chain)",
+      "baseline_monthly_usd": 9125.0,
+      "optimized_monthly_usd": 220.8,
+      "savings_usd": 8904.2,
+      "savings_pct": 97.58,
+      "alper_gap_detected": true,
+      "scan_hash": "24321407e3e0972bdfae207ab68d15ffa90b318b4db3f4d6286f420237f69949",
+      "scan_report_path": "benchmarks/oss-audits/dify/scan_report.json",
+      "verify_receipt_path": "benchmarks/oss-audits/dify/verify_receipt.json",
+      "lean_cert_path": "benchmarks/oss-audits/dify/certificate.lean",
+      "lean_cert_sha256": "89b0bc5a27eb6c025116eae5f43d401bca83eec4c1efbb5e50ae164f8f29dc48",
+      "lean_audit_passed": true,
+      "lean_declarations_audited": 40,
+      "lean_verify_elapsed_seconds": 22.096,
+      "axioms_used": [
+        "Quot.sound",
+        "propext"
+      ],
+      "chain_morph_ids": [
+        "aws_nat_to_dynamodb_gateway_endpoint",
+        "gcp_gcs_egress_to_private_google_access_vertex",
+        "gcp_inter_zone_to_same_zone",
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "anti_saccharine_note": "147 of 164 raw static hits are numeric `long_context_200k_cliff_risk` regex matches (including nanosecond/timestamp constants alongside `context_tokens` bounds); 17 hits are direct cloud-storage/Bedrock/prompt-config matches."
+    },
+    {
+      "slug": "open-webui",
+      "repo": "open-webui/open-webui",
+      "stars": 160558,
+      "commit_sha": "f8e9e6cef585b4bb83029d717ac4bef47ddb2a28",
+      "total_findings": 27,
+      "pattern_counts": {
+        "aws_bedrock_uncached_inference": 1,
+        "azure_blob_egress": 1,
+        "cache_busting_volatile_system_prompt": 1,
+        "long_context_200k_cliff_risk": 23,
+        "openai_uncached_sync_inference": 1
+      },
+      "sample_file_lines": [
+        "backend/open_webui/storage/provider.py:38",
+        "backend/open_webui/utils/aws.py:14",
+        "backend/open_webui/models/prompts.py:633",
+        "backend/open_webui/utils/anthropic.py:433",
+        "backend/open_webui/models/analytics_sessions.py:176"
+      ],
+      "verified_samples": [
+        {
+          "file": "backend/open_webui/storage/provider.py",
+          "line": 38,
+          "patterns": [
+            "azure_blob_egress"
+          ],
+          "vendors": [
+            "Azure"
+          ],
+          "source_line": "from azure.storage.blob import BlobServiceClient",
+          "github_url": "https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/storage/provider.py#L38"
+        },
+        {
+          "file": "backend/open_webui/utils/aws.py",
+          "line": 14,
+          "patterns": [
+            "aws_bedrock_uncached_inference"
+          ],
+          "vendors": [
+            "AWS Bedrock"
+          ],
+          "source_line": "r'(?:^|\\.)(bedrock-runtime|bedrock-mantle)(?:-fips)?\\.([a-z0-9-]+)\\.'",
+          "github_url": "https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/utils/aws.py#L14"
+        },
+        {
+          "file": "backend/open_webui/models/prompts.py",
+          "line": 633,
+          "patterns": [
+            "cache_busting_volatile_system_prompt"
+          ],
+          "vendors": [
+            "Multi-Vendor"
+          ],
+          "source_line": "prompt.updated_at = int(time.time())",
+          "github_url": "https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/models/prompts.py#L633"
+        },
+        {
+          "file": "backend/open_webui/utils/anthropic.py",
+          "line": 433,
+          "patterns": [
+            "openai_uncached_sync_inference"
+          ],
+          "vendors": [
+            "OpenAI"
+          ],
+          "source_line": "# Tools conversion: Anthropic \u2192 OpenAI (backends reject an empty tools array)",
+          "github_url": "https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/utils/anthropic.py#L433"
+        },
+        {
+          "file": "backend/open_webui/models/analytics_sessions.py",
+          "line": 176,
+          "patterns": [
+            "long_context_200k_cliff_risk"
+          ],
+          "vendors": [
+            "Multi-Vendor"
+          ],
+          "source_line": "TOKEN_RANGES = [(0, 1), (1, 1000), (1000, 10000), (10000, 100000), (100000, 1000000), (1000000, None)]",
+          "github_url": "https://github.com/open-webui/open-webui/blob/f8e9e6cef585b4bb83029d717ac4bef47ddb2a28/backend/open_webui/models/analytics_sessions.py#L176"
+        }
+      ],
+      "workload_preset": "growth",
+      "workload_profile": {
+        "name": "growth",
+        "residency": "US",
+        "monthly_egress_gb": 50000,
+        "monthly_nat_gb": 25000,
+        "monthly_cross_az_gb": 40000,
+        "monthly_input_mtokens": 800,
+        "monthly_output_mtokens": 160,
+        "cacheable_prefix_ratio": 0.85,
+        "batch_eligible_ratio": 0.6,
+        "long_context_gt_200k": true,
+        "egress_provider": "azure",
+        "inference_provider": "openai"
+      },
+      "top_chain_id": "chain_22d33609f635",
+      "top_chain_name": "AWS \u00d7 Azure \u00d7 OpenAI (5-Step Cross-Artery Chain)",
+      "baseline_monthly_usd": 7625.0,
+      "optimized_monthly_usd": 515.45,
+      "savings_usd": 7109.55,
+      "savings_pct": 93.24,
+      "alper_gap_detected": true,
+      "scan_hash": "8950e7de27774f3e1c29bbada43ba1c58222024fb18583d685626b68da0ac6ba",
+      "scan_report_path": "benchmarks/oss-audits/open-webui/scan_report.json",
+      "verify_receipt_path": "benchmarks/oss-audits/open-webui/verify_receipt.json",
+      "lean_cert_path": "benchmarks/oss-audits/open-webui/certificate.lean",
+      "lean_cert_sha256": "f286dc541c0778cd3282f35ad95451ca4a6865761a2710933e880663709ed08c",
+      "lean_audit_passed": true,
+      "lean_declarations_audited": 40,
+      "lean_verify_elapsed_seconds": 23.656,
+      "axioms_used": [
+        "Quot.sound",
+        "propext"
+      ],
+      "chain_morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_cross_az_to_same_az",
+        "openai_gpt41_uncached_to_prompt_cache",
+        "openai_o3_sync_to_flex_processing"
+      ],
+      "anti_saccharine_note": "23 of 27 raw hits match `long_context_200k_cliff_risk` (including numeric constants alongside `TOKEN_RANGES` up to `1000000`); `utils/anthropic.py:433` matches a comment line mentioning OpenAI conversion, while `storage/provider.py:38`, `utils/aws.py:14`, and `models/prompts.py:633` are live backend code."
+    },
+    {
+      "slug": "litellm",
+      "repo": "BerriAI/litellm",
+      "stars": 64766,
+      "commit_sha": "a894a45733569ab016db0ee12591558048cd7b41",
+      "total_findings": 1448,
+      "pattern_counts": {
+        "anthropic_missing_prompt_cache": 158,
+        "aws_bedrock_uncached_inference": 110,
+        "aws_missing_s3_vpc_gateway_endpoint": 1,
+        "aws_nat_gateway_egress": 2,
+        "aws_s3_internet_egress": 37,
+        "azure_blob_egress": 6,
+        "cache_busting_volatile_system_prompt": 305,
+        "gcp_gcs_egress": 34,
+        "gemini_missing_context_cache": 9,
+        "long_context_200k_cliff_risk": 467,
+        "openai_uncached_sync_inference": 319
+      },
+      "sample_file_lines": [
+        "litellm/deploy/terraform/litellm/aws/network.tf:60",
+        "litellm/deploy/terraform/litellm/aws/ecs.tf:196",
+        "litellm/deploy/terraform/litellm/gcp/gcs.tf:9",
+        "litellm/caching/gcs_cache.py:53",
+        "litellm/caching/azure_blob_cache.py:34",
+        "litellm/integrations/focus/destinations/s3_destination.py:79",
+        "litellm/integrations/SlackAlerting/slack_alerting.py:1151",
+        "litellm/llms/azure/common_utils.py:924",
+        "litellm/llms/openai/workload_identity.py:187",
+        "litellm/llms/bedrock/base_aws_llm.py:1556",
+        "litellm/proxy/common_utils/codex_bedrock_runtime_models_0.166.0.json:345",
+        "litellm/llms/typesafe/decisions/transformation.py:23",
+        "litellm/caching/valkey_semantic_cache.py:201"
+      ],
+      "verified_samples": [
+        {
+          "file": "litellm/deploy/terraform/litellm/aws/network.tf",
+          "line": 60,
+          "patterns": [
+            "aws_nat_gateway_egress"
+          ],
+          "vendors": [
+            "AWS"
+          ],
+          "source_line": "resource \"aws_nat_gateway\" \"this\" {",
+          "github_url": "https://github.com/BerriAI/litellm/blob/a894a45733569ab016db0ee12591558048cd7b41/litellm/deploy/terraform/litellm/aws/network.tf#L60"
+        },
+        {
+          "file": "litellm/deploy/terraform/litellm/aws/ecs.tf",
+          "line": 196,
+          "patterns": [
+            "aws_missing_s3_vpc_gateway_endpoint",
+            "aws_s3_internet_egress"
+          ],
+          "vendors": [
+            "AWS"
+          ],
+          "source_line": "proxy_config_fetch_cmd = \"python -c \\\"import os, boto3; boto3.client('s3', region_name=os.environ['AWS_REGION']).download_file(os.environ['LITELLM_PROXY_CONFIG_S3_BUCKET'], os.environ['LITELLM_PROXY_CONFIG_S3_KEY'], os.environ['CONFIG_FILE_PATH'])\\\"\"",
+          "github_url": "https://github.com/BerriAI/litellm/blob/a894a45733569ab016db0ee12591558048cd7b41/litellm/deploy/terraform/litellm/aws/ecs.tf#L196"
+        },
+        {
+          "file": "litellm/deploy/terraform/litellm/gcp/gcs.tf",
+          "line": 9,
+          "patterns": [
+            "gcp_gcs_egress"
+          ],
+          "vendors": [
+            "GCP"
+          ],
+          "source_line": "resource \"google_storage_bucket\" \"this\" {",
+          "github_url": "https://github.com/BerriAI/litellm/blob/a894a45733569ab016db0ee12591558048cd7b41/litellm/deploy/terraform/litellm/gcp/gcs.tf#L9"
+        },
+        {
+          "file": "litellm/caching/gcs_cache.py",
+          "line": 53,
+          "patterns": [
+            "gcp_gcs_egress"
+          ],
+          "vendors": [
+            "GCP"
+          ],
+          "source_line": "url = f\"https://storage.googleapis.com/upload/storage/v1/b/{bucket_name}/o?uploadType=media&name={quote(object_name, safe='')}\"",
+          "github_url": "https://github.com/BerriAI/litellm/blob/a894a45733569ab016db0ee12591558048cd7b41/litellm/caching/gcs_cache.py#L53"
+        },
+        {
+          "file": "litellm/caching/azure_blob_cache.py",
+          "line": 34,
+          "patterns": [
+            "azure_blob_egress"
+          ],
+          "vendors": [
+            "Azure"
+          ],
+          "source_line": "from azure.storage.blob import BlobServiceClient",
+          "github_url": "https://github.com/BerriAI/litellm/blob/a894a45733569ab016db0ee12591558048cd7b41/litellm/caching/azure_blob_cache.py#L34"
+        },
+        {
+          "file": "litellm/integrations/focus/destinations/s3_destination.py",
+          "line": 79,
+          "patterns": [
+            "aws_s3_internet_egress"
+          ],
+          "vendors": [
+            "AWS"
+          ],
+          "source_line": "s3_client: Final = boto3.client(\"s3\", **self._client_kwargs())",
+          "github_url": "https://github.com/BerriAI/litellm/blob/a894a45733569ab016db0ee12591558048cd7b41/litellm/integrations/focus/destinations/s3_destination.py#L79"
+        },
+        {
+          "file": "litellm/integrations/SlackAlerting/slack_alerting.py",
+          "line": 1151,
+          "patterns": [
+            "openai_uncached_sync_inference"
+          ],
+          "vendors": [
+            "OpenAI"
+          ],
+          "source_line": "client = openai.OpenAI(",
+          "github_url": "https://github.com/BerriAI/litellm/blob/a894a45733569ab016db0ee12591558048cd7b41/litellm/integrations/SlackAlerting/slack_alerting.py#L1151"
+        },
+        {
+          "file": "litellm/llms/azure/common_utils.py",
+          "line": 924,
+          "patterns": [
+            "openai_uncached_sync_inference"
+          ],
+          "vendors": [
+            "OpenAI"
+          ],
+          "source_line": "openai_client = AsyncOpenAI(**v1_params)",
+          "github_url": "https://github.com/BerriAI/litellm/blob/a894a45733569ab016db0ee12591558048cd7b41/litellm/llms/azure/common_utils.py#L924"
+        },
+        {
+          "file": "litellm/llms/openai/workload_identity.py",
+          "line": 187,
+          "patterns": [
+            "openai_uncached_sync_inference"
+          ],
+          "vendors": [
+            "OpenAI"
+          ],
+          "source_line": "return OpenAI(",
+          "github_url": "https://github.com/BerriAI/litellm/blob/a894a45733569ab016db0ee12591558048cd7b41/litellm/llms/openai/workload_identity.py#L187"
+        },
+        {
+          "file": "litellm/llms/bedrock/base_aws_llm.py",
+          "line": 1556,
+          "patterns": [
+            "aws_bedrock_uncached_inference"
+          ],
+          "vendors": [
+            "AWS Bedrock"
+          ],
+          "source_line": "Default endpoint url is https://bedrock-runtime.{aws_region_name}.{partition dns suffix}",
+          "github_url": "https://github.com/BerriAI/litellm/blob/a894a45733569ab016db0ee12591558048cd7b41/litellm/llms/bedrock/base_aws_llm.py#L1556"
+        },
+        {
+          "file": "litellm/proxy/common_utils/codex_bedrock_runtime_models_0.166.0.json",
+          "line": 345,
+          "patterns": [
+            "long_context_200k_cliff_risk"
+          ],
+          "vendors": [
+            "Multi-Vendor"
+          ],
+          "source_line": "\"context_window\": 500000,",
+          "github_url": "https://github.com/BerriAI/litellm/blob/a894a45733569ab016db0ee12591558048cd7b41/litellm/proxy/common_utils/codex_bedrock_runtime_models_0.166.0.json#L345"
+        },
+        {
+          "file": "litellm/llms/typesafe/decisions/transformation.py",
+          "line": 23,
+          "patterns": [
+            "long_context_200k_cliff_risk"
+          ],
+          "vendors": [
+            "Multi-Vendor"
+          ],
+          "source_line": "_LONG_CONTEXT_HEADER: Final = f\"{TYPESAFE_DANGER_ZONE_HEADER_PREFIX}long-context\"",
+          "github_url": "https://github.com/BerriAI/litellm/blob/a894a45733569ab016db0ee12591558048cd7b41/litellm/llms/typesafe/decisions/transformation.py#L23"
+        },
+        {
+          "file": "litellm/caching/valkey_semantic_cache.py",
+          "line": 201,
+          "patterns": [
+            "cache_busting_volatile_system_prompt"
+          ],
+          "vendors": [
+            "Multi-Vendor"
+          ],
+          "source_line": "return f\"{self.key_prefix}{self._scope_tag(key)}:{uuid.uuid4()}\"",
+          "github_url": "https://github.com/BerriAI/litellm/blob/a894a45733569ab016db0ee12591558048cd7b41/litellm/caching/valkey_semantic_cache.py#L201"
+        }
+      ],
+      "workload_preset": "growth",
+      "workload_profile": {
+        "name": "growth",
+        "residency": "US",
+        "monthly_egress_gb": 50000,
+        "monthly_nat_gb": 25000,
+        "monthly_cross_az_gb": 40000,
+        "monthly_input_mtokens": 800,
+        "monthly_output_mtokens": 160,
+        "cacheable_prefix_ratio": 0.85,
+        "batch_eligible_ratio": 0.6,
+        "long_context_gt_200k": true,
+        "egress_provider": "gcp",
+        "inference_provider": "anthropic"
+      },
+      "top_chain_id": "chain_20348d258091",
+      "top_chain_name": "AWS \u00d7 GCP \u00d7 Anthropic (5-Step Cross-Artery Chain)",
+      "baseline_monthly_usd": 9125.0,
+      "optimized_monthly_usd": 220.8,
+      "savings_usd": 8904.2,
+      "savings_pct": 97.58,
+      "alper_gap_detected": true,
+      "scan_hash": "d46cd64770a117e7f1396a584711dad1bce3228582a6e7b23e8cd1b8f31b0958",
+      "scan_report_path": "benchmarks/oss-audits/litellm/scan_report.json",
+      "verify_receipt_path": "benchmarks/oss-audits/litellm/verify_receipt.json",
+      "lean_cert_path": "benchmarks/oss-audits/litellm/certificate.lean",
+      "lean_cert_sha256": "c08b98b5556c8000594504af8b8e8d05a7e63d67e53ed61506ec2f5356dcaa1c",
+      "lean_audit_passed": true,
+      "lean_declarations_audited": 40,
+      "lean_verify_elapsed_seconds": 6.994,
+      "axioms_used": [
+        "Quot.sound",
+        "propext"
+      ],
+      "chain_morph_ids": [
+        "aws_nat_to_dynamodb_gateway_endpoint",
+        "gcp_gcs_egress_to_private_google_access_vertex",
+        "gcp_inter_zone_to_same_zone",
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "anti_saccharine_note": "Highest-density target (1,448 raw findings across 11 patterns), combining real Terraform AWS NAT/S3/GCP GCS IaC, production S3/GCS/Azure caching & FinOps exports, OpenAI/Anthropic/Gemini/Bedrock SDK paths, and 500K-1M model context windows."
+    },
+    {
+      "slug": "ragflow",
+      "repo": "infiniflow/ragflow",
+      "stars": 95327,
+      "commit_sha": "e978d9a75751564a3cf1b88d28413ad94cd5cd72",
+      "total_findings": 76,
+      "pattern_counts": {
+        "azure_blob_egress": 13,
+        "cache_busting_volatile_system_prompt": 1,
+        "long_context_200k_cliff_risk": 62
+      },
+      "sample_file_lines": [
+        "conf/models/anthropic.json:15",
+        "conf/models/bedrock.json:12",
+        "conf/all_models.json:66",
+        "conf/llm_factories.json:28",
+        "deps/download_deps.py:88",
+        "web/src/pages/user-setting/data-source/constant/index.tsx:842"
+      ],
+      "verified_samples": [
+        {
+          "file": "conf/models/anthropic.json",
+          "line": 15,
+          "patterns": [
+            "long_context_200k_cliff_risk"
+          ],
+          "vendors": [
+            "Multi-Vendor"
+          ],
+          "source_line": "\"context_length\": 1000000,",
+          "github_url": "https://github.com/infiniflow/ragflow/blob/e978d9a75751564a3cf1b88d28413ad94cd5cd72/conf/models/anthropic.json#L15"
+        },
+        {
+          "file": "conf/models/bedrock.json",
+          "line": 12,
+          "patterns": [
+            "long_context_200k_cliff_risk"
+          ],
+          "vendors": [
+            "Multi-Vendor"
+          ],
+          "source_line": "\"context_length\": 200000,",
+          "github_url": "https://github.com/infiniflow/ragflow/blob/e978d9a75751564a3cf1b88d28413ad94cd5cd72/conf/models/bedrock.json#L12"
+        },
+        {
+          "file": "conf/all_models.json",
+          "line": 66,
+          "patterns": [
+            "long_context_200k_cliff_risk"
+          ],
+          "vendors": [
+            "Multi-Vendor"
+          ],
+          "source_line": "\"max_completion_tokens\": 200000,",
+          "github_url": "https://github.com/infiniflow/ragflow/blob/e978d9a75751564a3cf1b88d28413ad94cd5cd72/conf/all_models.json#L66"
+        },
+        {
+          "file": "conf/llm_factories.json",
+          "line": 28,
+          "patterns": [
+            "long_context_200k_cliff_risk"
+          ],
+          "vendors": [
+            "Multi-Vendor"
+          ],
+          "source_line": "\"max_tokens\": 1000000,",
+          "github_url": "https://github.com/infiniflow/ragflow/blob/e978d9a75751564a3cf1b88d28413ad94cd5cd72/conf/llm_factories.json#L28"
+        },
+        {
+          "file": "deps/download_deps.py",
+          "line": 88,
+          "patterns": [
+            "azure_blob_egress"
+          ],
+          "vendors": [
+            "Azure"
+          ],
+          "source_line": "return \"https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken\"",
+          "github_url": "https://github.com/infiniflow/ragflow/blob/e978d9a75751564a3cf1b88d28413ad94cd5cd72/deps/download_deps.py#L88"
+        },
+        {
+          "file": "web/src/pages/user-setting/data-source/constant/index.tsx",
+          "line": 842,
+          "patterns": [
+            "azure_blob_egress"
+          ],
+          "vendors": [
+            "Azure"
+          ],
+          "source_line": "placeholder: 'https://account.blob.core.windows.net/container',",
+          "github_url": "https://github.com/infiniflow/ragflow/blob/e978d9a75751564a3cf1b88d28413ad94cd5cd72/web/src/pages/user-setting/data-source/constant/index.tsx#L842"
+        }
+      ],
+      "workload_preset": "growth",
+      "workload_profile": {
+        "name": "growth",
+        "residency": "US",
+        "monthly_egress_gb": 50000,
+        "monthly_nat_gb": 25000,
+        "monthly_cross_az_gb": 40000,
+        "monthly_input_mtokens": 800,
+        "monthly_output_mtokens": 160,
+        "cacheable_prefix_ratio": 0.85,
+        "batch_eligible_ratio": 0.6,
+        "long_context_gt_200k": true,
+        "egress_provider": "azure",
+        "inference_provider": "anthropic"
+      },
+      "top_chain_id": "chain_02eca39b005c",
+      "top_chain_name": "AWS \u00d7 Azure \u00d7 Anthropic (5-Step Cross-Artery Chain)",
+      "baseline_monthly_usd": 7625.0,
+      "optimized_monthly_usd": 220.8,
+      "savings_usd": 7404.2,
+      "savings_pct": 97.1,
+      "alper_gap_detected": true,
+      "scan_hash": "57e2258e3693e810dfe48c7b66d9de6bbac0d1546304e165c56279b6f9147f4a",
+      "scan_report_path": "benchmarks/oss-audits/ragflow/scan_report.json",
+      "verify_receipt_path": "benchmarks/oss-audits/ragflow/verify_receipt.json",
+      "lean_cert_path": "benchmarks/oss-audits/ragflow/certificate.lean",
+      "lean_cert_sha256": "090e2af816eb21aaf0a6f2856d2b8a63ee528b754b21691e9d87767a62dda91f",
+      "lean_audit_passed": true,
+      "lean_declarations_audited": 40,
+      "lean_verify_elapsed_seconds": 9.252,
+      "axioms_used": [
+        "Quot.sound",
+        "propext"
+      ],
+      "chain_morph_ids": [
+        "aws_nat_to_dynamodb_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_s3_cross_region_to_same_region_bedrock",
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "anti_saccharine_note": "45 of 62 `long_context_200k_cliff_risk` hits are real model catalog `context_length` / `max_tokens` definitions (`200000`\u2013`1000000`) in `conf/models/*.json`; the `cache_busting_volatile_system_prompt` hit is in vendored `web/public/pdfjs-dist/pdf.worker.min.js:22`."
+    },
+    {
+      "slug": "browser-use",
+      "repo": "browser-use/browser-use",
+      "stars": 123072,
+      "commit_sha": "6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb",
+      "total_findings": 13,
+      "pattern_counts": {
+        "anthropic_missing_prompt_cache": 2,
+        "gemini_missing_context_cache": 1,
+        "long_context_200k_cliff_risk": 9,
+        "openai_uncached_sync_inference": 1
+      },
+      "sample_file_lines": [
+        "tests/ci/test_browser.py:287",
+        "tests/ci/test_browser.py:284",
+        "tests/ci/test_llm.py:1280",
+        "tests/ci/test_loop.py:377",
+        "tests/ci/test_compaction.py:112"
+      ],
+      "verified_samples": [
+        {
+          "file": "tests/ci/test_browser.py",
+          "line": 287,
+          "patterns": [
+            "anthropic_missing_prompt_cache"
+          ],
+          "vendors": [
+            "Anthropic"
+          ],
+          "source_line": "token = AnthropicModel('claude-haiku-4-5', provider=AnthropicProvider(anthropic_client=AsyncAnthropic(auth_token='t')))",
+          "github_url": "https://github.com/browser-use/browser-use/blob/6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb/tests/ci/test_browser.py#L287"
+        },
+        {
+          "file": "tests/ci/test_browser.py",
+          "line": 284,
+          "patterns": [
+            "gemini_missing_context_cache"
+          ],
+          "vendors": [
+            "Google"
+          ],
+          "source_line": "proxy = genai.Client(api_key='proxy-key', http_options=types.HttpOptions(base_url='https://llm-proxy.example.test/'))",
+          "github_url": "https://github.com/browser-use/browser-use/blob/6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb/tests/ci/test_browser.py#L284"
+        },
+        {
+          "file": "tests/ci/test_llm.py",
+          "line": 1280,
+          "patterns": [
+            "openai_uncached_sync_inference"
+          ],
+          "vendors": [
+            "OpenAI"
+          ],
+          "source_line": "'anthropic/claude-sonnet-4.6', provider=OpenRouterProvider(openai_client=AsyncOpenAI(base_url=url, api_key='x'))",
+          "github_url": "https://github.com/browser-use/browser-use/blob/6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb/tests/ci/test_llm.py#L1280"
+        },
+        {
+          "file": "tests/ci/test_loop.py",
+          "line": 377,
+          "patterns": [
+            "anthropic_missing_prompt_cache"
+          ],
+          "vendors": [
+            "Anthropic"
+          ],
+          "source_line": "anthropic = AsyncAnthropic(api_key='fake-test-key', http_client=client)",
+          "github_url": "https://github.com/browser-use/browser-use/blob/6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb/tests/ci/test_loop.py#L377"
+        },
+        {
+          "file": "tests/ci/test_compaction.py",
+          "line": 112,
+          "patterns": [
+            "long_context_200k_cliff_risk"
+          ],
+          "vendors": [
+            "Multi-Vendor"
+          ],
+          "source_line": "@pytest.mark.parametrize('kw', [{'window': 1_000_000}, {'max_context_chars': 1_000_000}])",
+          "github_url": "https://github.com/browser-use/browser-use/blob/6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb/tests/ci/test_compaction.py#L112"
+        }
+      ],
+      "workload_preset": "growth",
+      "workload_profile": {
+        "name": "growth",
+        "residency": "US",
+        "monthly_egress_gb": 50000,
+        "monthly_nat_gb": 25000,
+        "monthly_cross_az_gb": 40000,
+        "monthly_input_mtokens": 800,
+        "monthly_output_mtokens": 160,
+        "cacheable_prefix_ratio": 0.85,
+        "batch_eligible_ratio": 0.6,
+        "long_context_gt_200k": true,
+        "egress_provider": "aws",
+        "inference_provider": "anthropic"
+      },
+      "top_chain_id": "chain_1a1ef01e024d",
+      "top_chain_name": "AWS \u00d7 Anthropic (5-Step Cross-Artery Chain)",
+      "baseline_monthly_usd": 7625.0,
+      "optimized_monthly_usd": 220.8,
+      "savings_usd": 7404.2,
+      "savings_pct": 97.1,
+      "alper_gap_detected": true,
+      "scan_hash": "3c25922f750b21d1f997790071562568f0bb03738b375f3b09578c92cdec8f54",
+      "scan_report_path": "benchmarks/oss-audits/browser-use/scan_report.json",
+      "verify_receipt_path": "benchmarks/oss-audits/browser-use/verify_receipt.json",
+      "lean_cert_path": "benchmarks/oss-audits/browser-use/certificate.lean",
+      "lean_cert_sha256": "ec3edb0d81304cf1abfd88a90d1cc7697f7a5732fd96f0abb7bd7e4a0af55673",
+      "lean_audit_passed": true,
+      "lean_declarations_audited": 40,
+      "lean_verify_elapsed_seconds": 20.595,
+      "axioms_used": [
+        "Quot.sound",
+        "propext"
+      ],
+      "chain_morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "aws_s3_egress_to_express_one_zone_same_az",
+        "aws_s3_cross_region_to_same_region_bedrock",
+        "anthropic_haiku55_long_context_100k_to_standard",
+        "anthropic_sonnet_cache_plus_batch_stacked"
+      ],
+      "anti_saccharine_note": "Production LLM client wrappers in `browser-use` already configure `cache_control` (suppressed by scanner); the 4 uncached SDK findings (`AsyncAnthropic`, `genai.Client`, `AsyncOpenAI`) and the 1M-window compaction fixture occur in `tests/ci/`, while 3 non-test numeric hits are `1_000_000` constants."
+    }
+  ]
+}

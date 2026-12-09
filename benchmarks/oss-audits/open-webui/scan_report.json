@@ -1,0 +1,766 @@
+{
+  "target": "/private/tmp/rulegen_oss_repos/open-webui",
+  "cartridge_id": "ai-cloud-arteries",
+  "cartridge_version": "1.0.0",
+  "author_id": "rulegen-core",
+  "workload": {
+    "name": "growth",
+    "residency": "US",
+    "monthly_egress_gb": 50000,
+    "monthly_nat_gb": 25000,
+    "monthly_cross_az_gb": 40000,
+    "monthly_input_mtokens": 800,
+    "monthly_output_mtokens": 160,
+    "cacheable_prefix_ratio": 0.85,
+    "batch_eligible_ratio": 0.6,
+    "long_context_gt_200k": true,
+    "egress_provider": "azure",
+    "inference_provider": "openai"
+  },
+  "findings": [
+    {
+      "file": "backend/open_webui/migrations/versions/8c91f49f5dfb_add_calendar_event_alert_at.py",
+      "line": 59,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": ".values(alert_at=row.start_at - int(minutes * 60 * 1_000_000_000))",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/models/analytics_sessions.py",
+      "line": 176,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "TOKEN_RANGES = [(0, 1), (1, 1000), (1000, 10000), (10000, 100000), (100000, 1000000), (1000000, None)]",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/models/calendar.py",
+      "line": 206,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "return start_at - int(minutes * 60 * 1_000_000_000)",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/models/prompts.py",
+      "line": 633,
+      "pattern_id": "cache_busting_volatile_system_prompt",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "prompt.updated_at = int(time.time())",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue",
+        "anthropic_sonnet_prompt_caching_5m",
+        "openai_prompt_caching_75pct"
+      ],
+      "message": "Cache-busting volatile timestamp/UUID inside system prompt prevents Prompt Cache prefix hits (loses 75%-90% input discount); relocate via Alper prefix proxy."
+    },
+    {
+      "file": "backend/open_webui/retrieval/web/firecrawl.py",
+      "line": 55,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "return min(300000, max(1000, int(timeout_seconds * 1000)))",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/routers/activity.py",
+      "line": 31,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "NS = 1_000_000_000",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/routers/automations.py",
+      "line": 450,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "if form_data.expires_at and automation.expires_at and abs(form_data.expires_at - automation.expires_at) < 1_000_000:",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/routers/calendar.py",
+      "line": 380,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "NS = 1_000_000",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/routers/chats.py",
+      "line": 1536,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "due_at=meta['timer_at'] // 1_000_000_000 if meta.get('timer_at') else None,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/routers/search.py",
+      "line": 355,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "sources['note'] = (Note, stmt, rank, cast(Note.updated_at.op('/')(literal(1_000_000_000)), BigInteger))",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/storage/provider.py",
+      "line": 38,
+      "pattern_id": "azure_blob_egress",
+      "artery": "cloud_egress",
+      "vendor": "Azure",
+      "severity": "high",
+      "snippet": "from azure.storage.blob import BlobServiceClient",
+      "recommended_morphs": [
+        "azure_blob_to_private_endpoint",
+        "azure_blob_to_cloudflare_r2"
+      ],
+      "message": "Azure Blob egress ($0.087/GB); eligible for Azure Private Endpoint or R2 zero-egress."
+    },
+    {
+      "file": "backend/open_webui/tools/builtin.py",
+      "line": 1164,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "start_ts = start_timestamp * 1_000_000_000 if start_timestamp else None",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/utils/anthropic.py",
+      "line": 433,
+      "pattern_id": "openai_uncached_sync_inference",
+      "artery": "ai_inference",
+      "vendor": "OpenAI",
+      "severity": "high",
+      "snippet": "# Tools conversion: Anthropic \u2192 OpenAI (backends reject an empty tools array)",
+      "recommended_morphs": [
+        "openai_prompt_caching_75pct",
+        "openai_batch_api_50pct"
+      ],
+      "message": "OpenAI synchronous inference detected; verify canonical prefix caching (50%-75% off) and Batch API (50% off)."
+    },
+    {
+      "file": "backend/open_webui/utils/automations.py",
+      "line": 92,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "return max(parse_timer_at(value), time.time_ns() + floor * 1_000_000_000)",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/utils/aws.py",
+      "line": 14,
+      "pattern_id": "aws_bedrock_uncached_inference",
+      "artery": "ai_inference",
+      "vendor": "AWS Bedrock",
+      "severity": "high",
+      "snippet": "r'(?:^|\\.)(bedrock-runtime|bedrock-mantle)(?:-fips)?\\.([a-z0-9-]+)\\.'",
+      "recommended_morphs": [
+        "aws_bedrock_prompt_caching",
+        "aws_bedrock_batch_inference",
+        "aws_ec2_to_bedrock_privatelink"
+      ],
+      "message": "AWS Bedrock runtime call detected; enable Bedrock Prompt Caching, Batch Inference, and VPC PrivateLink."
+    },
+    {
+      "file": "backend/open_webui/utils/calendar.py",
+      "line": 55,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "return dt.datetime.fromtimestamp(timestamp_ns / 1_000_000_000, tz=user_timezone).replace(tzinfo=None)",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/utils/recurrence.py",
+      "line": 167,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "return int(dt.timestamp() * 1_000_000_000)",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/utils/response.py",
+      "line": 224,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "(data.get('total_duration', 0) or 0) // 1_000_000_000",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/utils/timers.py",
+      "line": 34,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "'s': 1_000_000_000,",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "backend/open_webui/utils/voice_avatar.py",
+      "line": 181,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "if sum(a.get('count', 0) for a in accessors) > 500_000:",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "src/lib/apis/analytics/sessions.ts",
+      "line": 64,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "{ min: 100000, max: 1000000, label: '100K\u2013<1M' },",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "src/lib/apis/notes/index.ts",
+      "line": 114,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "const timeRange = getTimeRange(note.updated_at / 1000000000);",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "src/lib/components/notes/utils.ts",
+      "line": 136,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "const timeRange = getTimeRange(note.updated_at / 1000000000);",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "src/lib/encryption/client.ts",
+      "line": 332,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "created_at: Date.now() * 1000000",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "src/lib/utils/excelToTable.ts",
+      "line": 280,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "if (rowCount * colCount > 200000) throw new SheetTooLargeError(usedRange, rowCount);",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "src/lib/utils/index.ts",
+      "line": 572,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "const date = new Date(inputDate < 1_000_000_000_000 ? inputDate * 1000 : inputDate);",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    },
+    {
+      "file": "src/lib/utils/voice-avatar-animation.ts",
+      "line": 104,
+      "pattern_id": "long_context_200k_cliff_risk",
+      "artery": "cross_artery_glue",
+      "vendor": "Multi-Vendor",
+      "severity": "critical",
+      "snippet": "count > 500000 ||",
+      "recommended_morphs": [
+        "alper_context_cliff_prefix_glue"
+      ],
+      "message": "Potential >200K long-context 2x pricing cliff detected; Alper sub-200K lossless chunking glue eliminates 2x surcharge."
+    }
+  ],
+  "billing_csv_summary": null,
+  "optimal_chains": [
+    {
+      "id": "chain_22d33609f635",
+      "name": "AWS \u00d7 Azure \u00d7 OpenAI (5-Step Cross-Artery Chain)",
+      "description": "aws_nat_to_s3_gateway_endpoint -> azure_blob_egress_to_private_endpoint -> aws_cross_az_to_same_az -> openai_gpt41_uncached_to_prompt_cache -> openai_o3_sync_to_flex_processing",
+      "morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_cross_az_to_same_az",
+        "openai_gpt41_uncached_to_prompt_cache",
+        "openai_o3_sync_to_flex_processing"
+      ],
+      "artery_a_morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_cross_az_to_same_az"
+      ],
+      "artery_b_morph_ids": [
+        "openai_gpt41_uncached_to_prompt_cache",
+        "openai_o3_sync_to_flex_processing"
+      ],
+      "glue_morph_ids": [],
+      "residency": "US",
+      "baseline_monthly_microusd": 7625000000,
+      "optimized_monthly_microusd": 515454545,
+      "savings_pct": 93.24,
+      "max_added_latency_ms": 60000,
+      "semantic_classes": [
+        "EXACT_BITWISE",
+        "EQUIVALENT_CACHE_PREFIX",
+        "EQUIVALENT_ASYNC_BATCH"
+      ],
+      "tos_compliant": true,
+      "baseline_monthly_usd": 7625.0,
+      "optimized_monthly_usd": 515.45,
+      "monthly_savings_usd": 7109.55
+    },
+    {
+      "id": "chain_2e52ede2b5a0",
+      "name": "AWS \u00d7 Azure \u00d7 OpenAI (5-Step Cross-Artery Chain)",
+      "description": "aws_nat_to_s3_gateway_endpoint -> azure_blob_egress_to_private_endpoint -> aws_s3_cross_region_to_same_region_bedrock -> openai_gpt41_uncached_to_prompt_cache -> openai_o3_sync_to_flex_processing",
+      "morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_s3_cross_region_to_same_region_bedrock",
+        "openai_gpt41_uncached_to_prompt_cache",
+        "openai_o3_sync_to_flex_processing"
+      ],
+      "artery_a_morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_s3_cross_region_to_same_region_bedrock"
+      ],
+      "artery_b_morph_ids": [
+        "openai_gpt41_uncached_to_prompt_cache",
+        "openai_o3_sync_to_flex_processing"
+      ],
+      "glue_morph_ids": [],
+      "residency": "US",
+      "baseline_monthly_microusd": 7625000000,
+      "optimized_monthly_microusd": 515454545,
+      "savings_pct": 93.24,
+      "max_added_latency_ms": 60000,
+      "semantic_classes": [
+        "EXACT_BITWISE",
+        "EQUIVALENT_CACHE_PREFIX",
+        "EQUIVALENT_ASYNC_BATCH"
+      ],
+      "tos_compliant": true,
+      "baseline_monthly_usd": 7625.0,
+      "optimized_monthly_usd": 515.45,
+      "monthly_savings_usd": 7109.55
+    },
+    {
+      "id": "chain_5f2752256d6a",
+      "name": "AWS \u00d7 Azure \u00d7 OpenAI (5-Step Cross-Artery Chain)",
+      "description": "aws_nat_to_s3_gateway_endpoint -> azure_blob_egress_to_private_endpoint -> aws_s3_cross_region_to_same_region_bedrock -> openai_o3_uncached_to_prompt_cache -> openai_o3_sync_to_flex_processing",
+      "morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_s3_cross_region_to_same_region_bedrock",
+        "openai_o3_uncached_to_prompt_cache",
+        "openai_o3_sync_to_flex_processing"
+      ],
+      "artery_a_morph_ids": [
+        "aws_nat_to_s3_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_s3_cross_region_to_same_region_bedrock"
+      ],
+      "artery_b_morph_ids": [
+        "openai_o3_uncached_to_prompt_cache",
+        "openai_o3_sync_to_flex_processing"
+      ],
+      "glue_morph_ids": [],
+      "residency": "US",
+      "baseline_monthly_microusd": 7625000000,
+      "optimized_monthly_microusd": 515454545,
+      "savings_pct": 93.24,
+      "max_added_latency_ms": 60000,
+      "semantic_classes": [
+        "EXACT_BITWISE",
+        "EQUIVALENT_CACHE_PREFIX",
+        "EQUIVALENT_ASYNC_BATCH"
+      ],
+      "tos_compliant": true,
+      "baseline_monthly_usd": 7625.0,
+      "optimized_monthly_usd": 515.45,
+      "monthly_savings_usd": 7109.55
+    },
+    {
+      "id": "chain_680023aebdf0",
+      "name": "AWS \u00d7 Azure \u00d7 OpenAI (5-Step Cross-Artery Chain)",
+      "description": "aws_nat_to_dynamodb_gateway_endpoint -> azure_blob_egress_to_private_endpoint -> aws_cross_az_to_same_az -> openai_o3_uncached_to_prompt_cache -> openai_o3_sync_to_flex_processing",
+      "morph_ids": [
+        "aws_nat_to_dynamodb_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_cross_az_to_same_az",
+        "openai_o3_uncached_to_prompt_cache",
+        "openai_o3_sync_to_flex_processing"
+      ],
+      "artery_a_morph_ids": [
+        "aws_nat_to_dynamodb_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_cross_az_to_same_az"
+      ],
+      "artery_b_morph_ids": [
+        "openai_o3_uncached_to_prompt_cache",
+        "openai_o3_sync_to_flex_processing"
+      ],
+      "glue_morph_ids": [],
+      "residency": "US",
+      "baseline_monthly_microusd": 7625000000,
+      "optimized_monthly_microusd": 515454545,
+      "savings_pct": 93.24,
+      "max_added_latency_ms": 60000,
+      "semantic_classes": [
+        "EXACT_BITWISE",
+        "EQUIVALENT_CACHE_PREFIX",
+        "EQUIVALENT_ASYNC_BATCH"
+      ],
+      "tos_compliant": true,
+      "baseline_monthly_usd": 7625.0,
+      "optimized_monthly_usd": 515.45,
+      "monthly_savings_usd": 7109.55
+    },
+    {
+      "id": "chain_82883e6b0559",
+      "name": "AWS \u00d7 Azure \u00d7 OpenAI (5-Step Cross-Artery Chain)",
+      "description": "aws_nat_to_dynamodb_gateway_endpoint -> azure_blob_egress_to_private_endpoint -> aws_s3_cross_region_to_same_region_bedrock -> openai_o3_uncached_to_prompt_cache -> openai_o3_sync_to_flex_processing",
+      "morph_ids": [
+        "aws_nat_to_dynamodb_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_s3_cross_region_to_same_region_bedrock",
+        "openai_o3_uncached_to_prompt_cache",
+        "openai_o3_sync_to_flex_processing"
+      ],
+      "artery_a_morph_ids": [
+        "aws_nat_to_dynamodb_gateway_endpoint",
+        "azure_blob_egress_to_private_endpoint",
+        "aws_s3_cross_region_to_same_region_bedrock"
+      ],
+      "artery_b_morph_ids": [
+        "openai_o3_uncached_to_prompt_cache",
+        "openai_o3_sync_to_flex_processing"
+      ],
+      "glue_morph_ids": [],
+      "residency": "US",
+      "baseline_monthly_microusd": 7625000000,
+      "optimized_monthly_microusd": 515454545,
+      "savings_pct": 93.24,
+      "max_added_latency_ms": 60000,
+      "semantic_classes": [
+        "EXACT_BITWISE",
+        "EQUIVALENT_CACHE_PREFIX",
+        "EQUIVALENT_ASYNC_BATCH"
+      ],
+      "tos_compliant": true,
+      "baseline_monthly_usd": 7625.0,
+      "optimized_monthly_usd": 515.45,
+      "monthly_savings_usd": 7109.55
+    }
+  ],
+  "top_chain": {
+    "id": "chain_22d33609f635",
+    "name": "AWS \u00d7 Azure \u00d7 OpenAI (5-Step Cross-Artery Chain)",
+    "description": "aws_nat_to_s3_gateway_endpoint -> azure_blob_egress_to_private_endpoint -> aws_cross_az_to_same_az -> openai_gpt41_uncached_to_prompt_cache -> openai_o3_sync_to_flex_processing",
+    "morph_ids": [
+      "aws_nat_to_s3_gateway_endpoint",
+      "azure_blob_egress_to_private_endpoint",
+      "aws_cross_az_to_same_az",
+      "openai_gpt41_uncached_to_prompt_cache",
+      "openai_o3_sync_to_flex_processing"
+    ],
+    "artery_a_morph_ids": [
+      "aws_nat_to_s3_gateway_endpoint",
+      "azure_blob_egress_to_private_endpoint",
+      "aws_cross_az_to_same_az"
+    ],
+    "artery_b_morph_ids": [
+      "openai_gpt41_uncached_to_prompt_cache",
+      "openai_o3_sync_to_flex_processing"
+    ],
+    "glue_morph_ids": [],
+    "residency": "US",
+    "baseline_monthly_microusd": 7625000000,
+    "optimized_monthly_microusd": 515454545,
+    "savings_pct": 93.24,
+    "max_added_latency_ms": 60000,
+    "semantic_classes": [
+      "EXACT_BITWISE",
+      "EQUIVALENT_CACHE_PREFIX",
+      "EQUIVALENT_ASYNC_BATCH"
+    ],
+    "tos_compliant": true,
+    "baseline_monthly_usd": 7625.0,
+    "optimized_monthly_usd": 515.45,
+    "monthly_savings_usd": 7109.55
+  },
+  "baseline_monthly_usd": 7625.0,
+  "optimized_monthly_usd": 515.45,
+  "monthly_savings_usd": 7109.55,
+  "savings_pct": 93.24,
+  "alper_gap_detected": true,
+  "alper_gap_reason": "Detected cache_busting_volatile_system_prompt, long_context_200k_cliff_risk: vendor buttons alone cannot unlock Prompt Caching or escape the >200K 2x cliff without Alper glue M* (run `rulegen interpolate`).",
+  "certificate_path": "/Users/a1-6/Documents/rulegen/.swarm-wt/oss-auditor/benchmarks/oss-audits/open-webui/certificate.lean",
+  "certificate_sha256": "f286dc541c0778cd3282f35ad95451ca4a6865761a2710933e880663709ed08c",
+  "lean_audit": {
+    "passed": true,
+    "lean_file": "/Users/a1-6/Documents/rulegen/.swarm-wt/oss-auditor/benchmarks/oss-audits/open-webui/certificate.lean",
+    "command": [
+      "/opt/homebrew/bin/lake",
+      "env",
+      "lean",
+      "/var/folders/vj/c2pg0lb93j5661t7zgld1kkh0000gn/T/rulegen_audit_50oftv82/certificate.lean"
+    ],
+    "returncode": 0,
+    "declarations": [
+      "RuleGenCert.residencyCompatible",
+      "RuleGenCert.residency_refl",
+      "RuleGenCert.residency_trans",
+      "RuleGenCert.scaleCost",
+      "RuleGenCert.scaleCost_mono",
+      "RuleGenCert.scaleCost_le",
+      "RuleGenCert.RuleMor.comp",
+      "RuleGenCert.CrossArteryMor.totalCost",
+      "RuleGenCert.CrossArteryMor.totalCost_le",
+      "RuleGenCert.CrossArteryMor.totalCost_mono",
+      "RuleGenCert.CrossArteryMor.both_tos_compliant",
+      "RuleGenCert.dynStep",
+      "RuleGenCert.dyn_ttl_stays_warm",
+      "RuleGenCert.arteryA_node_0",
+      "RuleGenCert.arteryA_node_1",
+      "RuleGenCert.arteryA_step_1_aws_nat_to_s3_gateway_endpoint",
+      "RuleGenCert.arteryA_node_2",
+      "RuleGenCert.arteryA_step_2_azure_blob_egress_to_private_endpoint",
+      "RuleGenCert.arteryA_node_3",
+      "RuleGenCert.arteryA_step_3_aws_cross_az_to_same_az",
+      "RuleGenCert.arteryA_chain",
+      "RuleGenCert.arteryB_node_0",
+      "RuleGenCert.arteryB_node_1",
+      "RuleGenCert.arteryB_step_1_openai_gpt41_uncached_to_prompt_cache",
+      "RuleGenCert.arteryB_node_2",
+      "RuleGenCert.arteryB_step_2_openai_o3_sync_to_flex_processing",
+      "RuleGenCert.arteryB_chain",
+      "RuleGenCert.crossArteryCert",
+      "RuleGenCert.cert_cross_artery_tos_compliant",
+      "RuleGenCert.cert_cross_artery_cost_nonincreasing",
+      "RuleGenCert.cert_residency_preserved",
+      "RuleGenCert.cert_dynamic_cache_ttl_warm",
+      "RuleGenCert.certBaselineMicroUsd",
+      "RuleGenCert.certOptimizedMicroUsd",
+      "RuleGenCert.certMinSavingsPct",
+      "RuleGenCert.certTotalAddedLatencyMs",
+      "RuleGenCert.certLatencyBudgetMs",
+      "RuleGenCert.cert_cost_reduced",
+      "RuleGenCert.cert_savings_guarantee",
+      "RuleGenCert.cert_latency_bounded"
+    ],
+    "axioms_by_decl": {
+      "RuleGenCert.residencyCompatible": [],
+      "RuleGenCert.residency_refl": [],
+      "RuleGenCert.residency_trans": [
+        "propext"
+      ],
+      "RuleGenCert.scaleCost": [],
+      "RuleGenCert.scaleCost_mono": [
+        "propext"
+      ],
+      "RuleGenCert.scaleCost_le": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.RuleMor.comp": [
+        "propext"
+      ],
+      "RuleGenCert.CrossArteryMor.totalCost": [],
+      "RuleGenCert.CrossArteryMor.totalCost_le": [],
+      "RuleGenCert.CrossArteryMor.totalCost_mono": [],
+      "RuleGenCert.CrossArteryMor.both_tos_compliant": [
+        "propext"
+      ],
+      "RuleGenCert.dynStep": [],
+      "RuleGenCert.dyn_ttl_stays_warm": [
+        "propext"
+      ],
+      "RuleGenCert.arteryA_node_0": [],
+      "RuleGenCert.arteryA_node_1": [],
+      "RuleGenCert.arteryA_step_1_aws_nat_to_s3_gateway_endpoint": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.arteryA_node_2": [],
+      "RuleGenCert.arteryA_step_2_azure_blob_egress_to_private_endpoint": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.arteryA_node_3": [],
+      "RuleGenCert.arteryA_step_3_aws_cross_az_to_same_az": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.arteryA_chain": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.arteryB_node_0": [],
+      "RuleGenCert.arteryB_node_1": [],
+      "RuleGenCert.arteryB_step_1_openai_gpt41_uncached_to_prompt_cache": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.arteryB_node_2": [],
+      "RuleGenCert.arteryB_step_2_openai_o3_sync_to_flex_processing": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.arteryB_chain": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.crossArteryCert": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.cert_cross_artery_tos_compliant": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.cert_cross_artery_cost_nonincreasing": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.cert_residency_preserved": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.cert_dynamic_cache_ttl_warm": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.certBaselineMicroUsd": [],
+      "RuleGenCert.certOptimizedMicroUsd": [],
+      "RuleGenCert.certMinSavingsPct": [],
+      "RuleGenCert.certTotalAddedLatencyMs": [],
+      "RuleGenCert.certLatencyBudgetMs": [],
+      "RuleGenCert.cert_cost_reduced": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.cert_savings_guarantee": [
+        "propext",
+        "Quot.sound"
+      ],
+      "RuleGenCert.cert_latency_bounded": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "forbidden_tokens_found": [],
+    "disallowed_axioms": {},
+    "missing_declarations": [],
+    "stdout": "'RuleGenCert.residencyCompatible' does not depend on any axioms\n'RuleGenCert.residency_refl' does not depend on any axioms\n'RuleGenCert.residency_trans' depends on axioms: [propext]\n'RuleGenCert.scaleCost' does not depend on any axioms\n'RuleGenCert.scaleCost_mono' depends on axioms: [propext]\n'RuleGenCert.scaleCost_le' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.RuleMor.comp' depends on axioms: [propext]\n'RuleGenCert.CrossArteryMor.totalCost' does not depend on any axioms\n'RuleGenCert.CrossArteryMor.totalCost_le' does not depend on any axioms\n'RuleGenCert.CrossArteryMor.totalCost_mono' does not depend on any axioms\n'RuleGenCert.CrossArteryMor.both_tos_compliant' depends on axioms: [propext]\n'RuleGenCert.dynStep' does not depend on any axioms\n'RuleGenCert.dyn_ttl_stays_warm' depends on axioms: [propext]\n'RuleGenCert.arteryA_node_0' does not depend on any axioms\n'RuleGenCert.arteryA_node_1' does not depend on any axioms\n'RuleGenCert.arteryA_step_1_aws_nat_to_s3_gateway_endpoint' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryA_node_2' does not depend on any axioms\n'RuleGenCert.arteryA_step_2_azure_blob_egress_to_private_endpoint' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryA_node_3' does not depend on any axioms\n'RuleGenCert.arteryA_step_3_aws_cross_az_to_same_az' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryA_chain' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryB_node_0' does not depend on any axioms\n'RuleGenCert.arteryB_node_1' does not depend on any axioms\n'RuleGenCert.arteryB_step_1_openai_gpt41_uncached_to_prompt_cache' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryB_node_2' does not depend on any axioms\n'RuleGenCert.arteryB_step_2_openai_o3_sync_to_flex_processing' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.arteryB_chain' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.crossArteryCert' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_cross_artery_tos_compliant' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_cross_artery_cost_nonincreasing' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_residency_preserved' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_dynamic_cache_ttl_warm' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.certBaselineMicroUsd' does not depend on any axioms\n'RuleGenCert.certOptimizedMicroUsd' does not depend on any axioms\n'RuleGenCert.certMinSavingsPct' does not depend on any axioms\n'RuleGenCert.certTotalAddedLatencyMs' does not depend on any axioms\n'RuleGenCert.certLatencyBudgetMs' does not depend on any axioms\n'RuleGenCert.cert_cost_reduced' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_savings_guarantee' depends on axioms: [propext, Quot.sound]\n'RuleGenCert.cert_latency_bounded' depends on axioms: [propext, Quot.sound]\n",
+    "stderr": "",
+    "elapsed_seconds": 21.831
+  },
+  "scan_hash": "8950e7de27774f3e1c29bbada43ba1c58222024fb18583d685626b68da0ac6ba"
+}
